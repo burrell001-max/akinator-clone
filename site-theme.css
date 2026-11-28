@@ -191,3 +191,21 @@ a[style*="gold-dim"] { color: var(--blue) !important; }
 .faq-item p { margin: 0 0 6px; }
 .related-posts { list-style: none; margin: 4px 0 18px; padding: 0; }
 .related-posts li { margin-bottom: 8px; }
+
+/* ── Ad slot reservation — contract only, no unit is placed ────────────────
+   AdSense is not approved, so no page carries an ad container and this class
+   is unused on purpose. When a unit is added it must sit in the static HTML in
+   an element with this class, never be injected by script: the reserved height
+   is the only thing that stops a late-arriving ad from pushing the article
+   down. The same rule lives in games/games.css for the arcade shell, and
+   tools/qa/check-cls.mjs fails if either loses its min-height, if a page
+   injects a slot, or if a probe slot measures zero at 360px or 1280px. */
+.ad-slot {
+  display: block;
+  width: 100%;
+  min-height: 280px;
+  margin: 24px auto;
+}
+@media (max-width: 600px) {
+  .ad-slot { min-height: 250px; margin: 18px auto; }
+}

@@ -231,7 +231,7 @@
 @media (max-width: 600px) {
   /* Narrow gutters plus smaller arrows: the 38px buttons used to sit on top of
      the first and last card at phone widths. */
-  .fb-games-section { --fb-card: 152px; --fb-gap: .85rem; --fb-arrow: 34px; --fb-edge: 16px; }
+  .fb-games-section { --fb-card: 152px; --fb-gap: .85rem; --fb-arrow: 34px; --fb-edge: 16px; margin-block: 1.6rem 1.9rem; }
   .fb-carousel-shell { padding: 0.85rem calc(var(--fb-arrow) + 10px); }
   .fb-shelf-title { font-size: 1.3rem; }
   .fb-nav-btn { font-size: 1.15rem; }

@@ -1080,14 +1080,30 @@
 
         .logo-area { margin:10px 0 0; }
         .logo-area h1.h1-wrap { margin:0; font:inherit; text-align:center; }
-        .logo-area .h1-sub { display:block; font-family:'Fredoka',sans-serif; font-weight:600; font-size:clamp(1rem,3.2vw,1.35rem); letter-spacing:.3px; color:#17384c; margin-top:6px; text-wrap:balance; line-height:1.25; }
-        /* Layout stability: Fredoka arrives after first paint and is narrower than
-           the fallback, so this line used to fit on one row once it landed and on
-           two before, lifting everything below it by 16px mid-load. The explicit
-           line-height makes one row the same height in either font; the reserved
-           two-row slot below 400px (where the wrap can flip) keeps the swap from
-           collapsing it. The text is centred in the slot, so it reads as spacing. */
-        @media (max-width:400px){
+        /* Layout stability: Fredoka arrives after first paint and is ~6% narrower
+           than the system sans-serif, so the subtitle used to fit on one row once
+           it landed and on two before, lifting the stage, the bubble and the
+           genie by up to 20px mid-load. The explicit line-height keeps one row
+           the same height in either font, and this metric-matched fallback does
+           the rest: scaling the local face to Fredoka's width means both fonts
+           break the line at the same viewport width, so the swap cannot change
+           the line count at all. That is why no reserved two-line slot is needed
+           any more — it used to hold 20px of blank space open on every phone in
+           the 17 languages that fit on one row. Measured with the webfonts
+           blocked from 320px to 430px; tools/qa/check-cls.mjs holds both halves. */
+        @font-face {
+            font-family:'MG Sub Fallback';
+            src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Roboto'), local('Segoe UI');
+            size-adjust: 94%;
+        }
+        .logo-area .h1-sub { display:block; font-family:'Fredoka','MG Sub Fallback',sans-serif; font-weight:600; font-size:clamp(1rem,3.2vw,1.35rem); letter-spacing:.3px; color:#17384c; margin-top:6px; text-wrap:balance; line-height:1.25; }
+        /* The metric match holds from 350px up, where every one of the eight
+           languages sampled breaks the line at the same width in both fonts.
+           Below 350px the faces still disagree by a few percent (German and
+           French flip at 330-340px, Spanish at 320px), so the narrow band gets
+           the two-row reservation back. That is the only place the tagline can
+           still change height, and 320px phones are the only place it shows. */
+        @media (max-width:349px){
             .logo-area .h1-sub { display:flex; align-items:center; justify-content:center; min-height:2.5em; }
         }
         .logo-area .wordmark { display:block; font-family:'Fredoka',sans-serif; font-weight:700; letter-spacing:1px; line-height:1;
@@ -1204,6 +1220,16 @@
         }
     .footer-copy a{color:#ffffff;text-decoration:none}
 .footer-copy a:hover{color:#fff;text-decoration:underline}
+
+/* Phone rhythm: the desktop breaks are generous — 44px above every section
+   divider and 110px of bottom padding under a 70px play bar — and at 360px
+   that reads as dead space between blocks. Phones get one tighter scale.
+   Declared last because the sky theme above re-declares .section-divider. */
+@media (max-width: 600px) {
+    .section-divider { margin: 28px auto 16px; }
+    .content-section { margin-bottom: 6px; }
+    .page-wrap { padding-bottom: 84px; }
+}
 </style>
 <script type="application/ld+json">
 {

@@ -316,3 +316,17 @@ footer a:hover { color: var(--text); }
   padding-inline-start: 20px;
 }
 .cat-howto-list li { line-height: 1.55; }
+
+/* ── Ad slot reservation — contract only, no unit is placed ────────────────
+   Mirrors the rule in site-theme.css: an ad container must exist in the static
+   markup with this class so its box is laid out before the ad script paints.
+   tools/qa/check-cls.mjs holds both stylesheets to the same reservation. */
+.ad-slot {
+  display: block;
+  width: 100%;
+  min-height: 280px;
+  margin: 24px auto;
+}
+@media (max-width: 600px) {
+  .ad-slot { min-height: 250px; margin: 18px auto; }
+}

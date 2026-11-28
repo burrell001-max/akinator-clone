@@ -96,13 +96,36 @@ loads Google Fonts without blocking paint: the browser paints the fallback,
 then swaps in Fredoka, and for a while that swap moved everything below the
 hero by 15px — the subtitle fitted on one line in Fredoka and on two in the
 fallback, so `.stage`, the speech bubble and the genie all jumped when the font
-landed. The fix pins the line box (`line-height`) and reserves a two-line slot
-below 400px, where the line count can flip either way depending on the font and
-the language. The check proves both halves: a static contract that the
-reservations are still in `index.html`, and a measured CLS well under 0.02 on
-the homepage at 360px, in German, at desktop, and with the webfonts blocked.
-Run it with `node tools/qa/check-cls.mjs`; it takes about 25 seconds and needs
+landed. The fix pins the line box (`line-height`) and matches the fallback's
+width to Fredoka with a `size-adjust: 94%` face declared as
+`'MG Sub Fallback'`, so both fonts break the line at the same viewport width
+and the swap cannot change the line count. That replaced the older two-line
+reservation, which worked but held 20px of blank space open on every phone in
+the 17 languages that fit on one row. The match holds from 350px up; below that
+the faces still disagree by a few percent (German and French flip at 330-340px,
+Spanish at 320px), so the two-row reservation stays in that band, where a 320px
+phone is the only place it shows. The static half fails if the `size-adjust`
+face disappears (the jump comes back) and also if a slot reappears above 350px
+(the gap comes back). Measured by hand with the webfonts blocked at 320, 330,
+340, 350, 360, 375, 414 and 430px in eight languages, then by the check itself:
+a measured CLS well under 0.02 on the homepage at 360px, in German, at desktop,
+and with the webfonts blocked.
+Run it with `node tools/qa/check-cls.mjs`; it takes about 40 seconds and needs
 the same Chrome as the other browser checks.
+
+It also guards the ad slot. AdSense is still in review, so no page carries an
+ad container and none may: the check fails if any page contains
+`adsbygoogle.push(`, the `<ins class="adsbygoogle">` markup or `data-ad-slot=`,
+and it fails if a slot is built in script, because an element created at the
+same moment as the ad is laid out after the page has already been laid out
+without it. What it protects instead is the reservation a future unit needs.
+`site-theme.css` (inner pages) and `games/games.css` (the arcade shell) both
+define `.ad-slot` with a 280px reserved height, 250px under 600px; the static
+half asserts that block still reserves at least 200px, and the measured half
+appends an empty probe `.ad-slot` to `/faq.html` at 360px and 1280px and to
+`/games/sudoku.html` at 360px and reads the box. When a unit is approved the
+slot goes in the static HTML with that class and the height is already there,
+so the ad paint cannot shift the article.
 
 `check-lang.mjs` is the repeatable language test. It reads the same
 dictionaries in a bare sandbox to prove every language has its own hub and
