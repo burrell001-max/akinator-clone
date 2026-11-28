@@ -318,6 +318,9 @@
   function detect() {
     var query = fromQuery();
     if (query) return query;
+    /* A static localized URL is a language the visitor chose by arriving at it,
+       so it outranks a stored or browser preference. */
+    if (PINNED && langMeta(PINNED)) return PINNED;
     try {
       var saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved && langMeta(saved)) return saved;
@@ -451,6 +454,19 @@
     pt: "pt_PT", ru: "ru_RU", tr: "tr_TR", id: "id_ID", vi: "vi_VN", fa: "fa_IR"
   };
   var OG_LANG_IMAGE = "https://mindgenieai.xyz/games/og/lang/";
+  /* Static localized routes (built by tools/build/build-locales.mjs) pin their
+     language on <html data-mg-lang>; a ?lang= in the URL still wins, so a shared
+     query link keeps working from any of them. */
+  var PINNED = document.documentElement.getAttribute("data-mg-lang") || "";
+  var STATIC_ROUTE = (function () {
+    var path = window.location.pathname.replace(/\/index\.html$/, "/");
+    /* On a static page the language is the first path segment; strip it to get
+       the route the other static copies live under. */
+    if (document.documentElement.getAttribute("data-mg-static") === "1") {
+      path = path.replace(/^\/[a-z]{2}(?=\/)/, "") || "/";
+    }
+    return path === "/games/" || /^\/games\/[a-z0-9-]+\/$/.test(path) ? path : "";
+  })();
   var META_SELECTORS = [
     'meta[name="description"]',
     'meta[property="og:title"]',
@@ -513,6 +529,18 @@
     if (locale) {
       var localeValue = current === "en" ? (locale.getAttribute("data-en") || "en_US") : (OG_LOCALE[current] || "en_US");
       if (locale.getAttribute("content") !== localeValue) locale.setAttribute("content", localeValue);
+    }
+
+    /* A ?lang= view of a route that also exists as a static path is a duplicate
+       of that path, so its canonical points there. The static pages carry their
+       own canonical (data-mg-static), and pages without a static copy keep the
+       authored one. */
+    if (STATIC_ROUTE && document.head) {
+      var canonical = document.head.querySelector('link[rel="canonical"]');
+      if (canonical) {
+        var value = "https://mindgenieai.xyz" + (current === "en" ? "" : "/" + current) + STATIC_ROUTE;
+        if (canonical.getAttribute("href") !== value) canonical.setAttribute("href", value);
+      }
     }
 
     /* The card image carries the language too. One rendered card per language
@@ -675,6 +703,16 @@
 
   function setLang(code) {
     if (!langMeta(code)) return;
+    /* From a static localized page, switching language follows the same static
+       route instead of stacking a query string on top of a path that already
+       names a language. English goes back to the unprefixed URL. */
+    if (PINNED) {
+      var rest = window.location.pathname.replace(/^\/[a-z]{2}(?=\/)/, "");
+      var target = code === "en" ? rest : "/" + code + rest;
+      try { window.localStorage.setItem(STORAGE_KEY, code); } catch (error) { /* blocked */ }
+      window.location.assign(target + window.location.hash);
+      return;
+    }
     current = code;
     try { window.localStorage.setItem(STORAGE_KEY, code); } catch (error) { /* blocked */ }
     try {

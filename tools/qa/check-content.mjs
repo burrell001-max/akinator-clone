@@ -147,7 +147,17 @@ function proseOf(html) {
   return stripTags(body);
 }
 
-const wordsIn = (text) => text.split(" ").filter((word) => word.length > 1);
+/* CJK prose has no spaces, so a full Japanese page measured sixty "words" and
+   the thin-page floor rejected it. Each Han, kana or Hangul character counts as
+   one word, which is the conventional way to compare the two writing systems. */
+const CJK_CLASS = "[\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\uac00-\\ud7af]";
+const CJK = new RegExp(CJK_CLASS, "g");
+const CJK_ONLY = new RegExp("^" + CJK_CLASS + "+$");
+const wordsIn = (text) => {
+  const cjk = (text.match(CJK) || []).length;
+  const latin = text.split(/\s+/).filter((word) => word.length > 1 && !CJK_ONLY.test(word)).length;
+  return new Array(cjk + latin);
+};
 const sentencesIn = (text) =>
   text
     .split(/(?<=[.!?])\s+/)
@@ -232,11 +242,19 @@ export async function contentChecks(root = ROOT) {
   const ownSentences = (page) =>
     new Set(page.sentences.filter((sentence) => sentenceOwners.get(sentence).length < 3));
 
+  /* Generated localized copies (built by tools/build/build-locales.mjs) are
+     translations of an English page that is itself checked here, and two
+     category pages in the same language legitimately share the games they
+     cross-list, so pairing them says nothing about the writing. */
+  const isLocalizedCopy = (rel) => /^[a-z]{2}\//.test(rel);
+  const languageOf = (rel) => (rel.match(/^([a-z]{2})\//) || [, "en"])[1];
+
   for (let i = 0; i < pages.length; i++) {
     for (let j = i + 1; j < pages.length; j++) {
       const a = pages[i];
       const b = pages[j];
       if (isBoardAndShelf(a.rel, b.rel)) continue;
+      if (isLocalizedCopy(a.rel) || isLocalizedCopy(b.rel)) continue;
       const setA = ownSentences(a);
       const setB = ownSentences(b);
       if (setA.size < 3 || setB.size < 3) continue;
@@ -256,24 +274,30 @@ export async function contentChecks(root = ROOT) {
      with a new filename, however its sentences were reworded. */
   const byTitle = new Map();
   const byHeading = new Map();
+  /* Titles are compared inside one language: "Sudoku · MindGenie AI" is the
+     right title in German, English and Spanish alike, while two English pages
+     sharing it is still a mistake. */
   for (const page of pages) {
+    const scope = languageOf(page.rel);
     if (page.title) {
-      if (!byTitle.has(page.title)) byTitle.set(page.title, []);
-      byTitle.get(page.title).push(page.rel);
+      const key = `${scope}|${page.title}`;
+      if (!byTitle.has(key)) byTitle.set(key, []);
+      byTitle.get(key).push(page.rel);
     }
     if (page.h1) {
-      if (!byHeading.has(page.h1)) byHeading.set(page.h1, []);
-      byHeading.get(page.h1).push(page.rel);
+      const key = `${scope}|${page.h1}`;
+      if (!byHeading.has(key)) byHeading.set(key, []);
+      byHeading.get(key).push(page.rel);
     }
   }
-  for (const [title, owners] of byTitle) {
+  for (const [key, owners] of byTitle) {
     if (owners.length > 1 && !isBoardAndShelf(owners[0], owners[1])) {
-      fail(owners[1], `shares its <title> with ${owners[0]}: "${title}"`);
+      fail(owners[1], `shares its <title> with ${owners[0]}: "${key.split("|").slice(1).join("|")}"`);
     }
   }
-  for (const [heading, owners] of byHeading) {
+  for (const [key, owners] of byHeading) {
     if (owners.length > 1 && !isBoardAndShelf(owners[0], owners[1])) {
-      fail(owners[1], `shares its <h1> with ${owners[0]}: "${heading}"`);
+      fail(owners[1], `shares its <h1> with ${owners[0]}: "${key.split("|").slice(1).join("|")}"`);
     }
   }
 

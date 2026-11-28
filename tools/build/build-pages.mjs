@@ -82,11 +82,26 @@ const DIFFICULTY_KEY = { Easy: "easy", Medium: "medium", Hard: "hard", Expert: "
 const HREFLANG_START = "<!-- mg-hreflang:start (generated) -->";
 const HREFLANG_END = "<!-- mg-hreflang:end -->";
 
-/* One alternate per supported language. The site keeps a single clean
-   canonical URL per page; the language lives in ?lang=, which the runtime
-   honours on load, so these point at real, equivalent documents. */
+/* Routes that also exist as static localized paths, built by
+   tools/build/build-locales.mjs. Their alternates must name those paths, or the
+   hreflang graph points at query strings while the static copies claim paths. */
+const LOCALIZED_ROUTES = new Set([
+  "/games/",
+  ...CATEGORY_ORDER.map((key) => `/games/${CATEGORIES[key].slug}/`)
+]);
+
+/* One alternate per supported language. A route with a static copy points at the
+   static path; everything else keeps the ?lang= URL, which the runtime honours
+   on load, so both kinds point at real, equivalent documents. */
 function hreflangBlock(pathname) {
   const clean = `${SITE}${pathname}`;
+  if (LOCALIZED_ROUTES.has(pathname)) {
+    const links = LANGS.filter((lang) => lang.code !== "en").map((lang) =>
+      `  <link rel="alternate" hreflang="${lang.code}" href="${SITE}/${lang.code}${pathname}">`
+    );
+    links.unshift(`  <link rel="alternate" hreflang="en" href="${clean}">`);
+    return `${HREFLANG_START}\n${links.join("\n")}\n  <link rel="alternate" hreflang="x-default" href="${clean}">\n${HREFLANG_END}`;
+  }
   const separator = pathname.includes("?") ? "&" : "?";
   const links = LANGS.map((lang) =>
     `  <link rel="alternate" hreflang="${lang.code}" href="${clean}${separator}lang=${lang.code}">`

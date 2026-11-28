@@ -62,7 +62,12 @@ const PAGES = [
   "/games/?lang=pt",
   "/games/sudoku.html?lang=ko",
   "/games/memory.html?lang=ar",
-  "/games/pocket-sudoku.html?lang=fr"
+  "/games/pocket-sudoku.html?lang=fr",
+  /* Static localized routes, including the widest prose (German) and RTL. */
+  "/de/games/",
+  "/de/games/brain-games/",
+  "/ar/games/",
+  "/ja/games/puzzle-games/"
 ];
 
 /* Everything a 360px viewport must satisfy, measured in the page. */

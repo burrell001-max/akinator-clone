@@ -128,7 +128,12 @@ for (const page of pages) {
   else if (xDefault !== canonical) fail(`${page}: x-default (${xDefault}) does not match canonical (${canonical})`);
   for (const [, code, href] of links) {
     if (!href.startsWith("https://mindgenieai.xyz/")) fail(`${page}: hreflang ${code} is not absolute`);
-    if (code !== "x-default" && !new RegExp(`[?&]lang=${code}$`).test(href)) fail(`${page}: hreflang ${code} does not select the language`);
+    /* A route with a static localized copy points at /<code>/…; everything
+       else selects the language with ?lang=. */
+    const selects = new RegExp(`[?&]lang=${code}$`).test(href)
+      || new RegExp(`^https://mindgenieai\\.xyz/${code}/`).test(href)
+      || (code === "en" && !/[?&]lang=/.test(href));
+    if (code !== "x-default" && !selects) fail(`${page}: hreflang ${code} does not select the language`);
   }
   if (!/property="og:locale"/.test(html)) fail(`${page}: missing og:locale`);
   if (!/name="twitter:description"/.test(html)) fail(`${page}: missing twitter:description`);
@@ -221,6 +226,33 @@ for (const test of cases) {
   if (!/\/og-image\.jpg$/.test(english.image)) fail(`homepage: ?lang=en did not restore the English card (${english.image})`);
   if (english.socialTitle !== "MindGenie AI: Free Character Guessing Game") fail(`homepage: ?lang=en left the localized og:title (${english.socialTitle})`);
   if (problems.length === before) pass("homepage: English restores the authored share card and title");
+  await page.close();
+}
+
+/* Static localized routes: the language comes from the path, an English browser
+   must not flip them back, and ?lang= still wins over the pinned language. */
+{
+  const before = problems.length;
+  const page = await chrome.newPage({ url: base + "/de/games/", viewport: { width: 1280, height: 900 } });
+  const german = await page.evaluate(`({
+    lang: document.documentElement.lang,
+    url: location.pathname,
+    h1: (document.querySelector("h1") || {}).textContent || "",
+    canonical: (document.querySelector('link[rel="canonical"]') || {}).href || ""
+  })`);
+  if (german.lang !== "de") fail(`/de/games/: html lang is ${german.lang}, expected de`);
+  if (/Mind & Puzzle Games|Instant-play/i.test(german.h1)) fail(`/de/games/: the heading is still English (${german.h1})`);
+  if (german.url !== "/de/games/") fail(`/de/games/: opening the page changed the URL to ${german.url}`);
+  if (!german.canonical.endsWith("/de/games/")) fail(`/de/games/: canonical is ${german.canonical}`);
+
+  await page.goto(base + "/de/games/?lang=fr");
+  const french = await page.evaluate(`({
+    lang: document.documentElement.lang,
+    canonical: (document.querySelector('link[rel="canonical"]') || {}).href || ""
+  })`);
+  if (french.lang !== "fr") fail(`/de/games/?lang=fr: html lang is ${french.lang}, expected fr`);
+  if (french.canonical.endsWith("/de/games/")) fail(`/de/games/?lang=fr: canonical still points at the German page`);
+  if (problems.length === before) pass("/de/games/ opens in German, keeps its URL and honours ?lang=");
   await page.close();
 }
 

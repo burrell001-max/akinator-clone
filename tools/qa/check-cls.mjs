@@ -195,6 +195,10 @@ const onlyPath = only ? only.slice("--only=".length) : "";
 const CASES = [
   { path: "/", width: 360, height: 780, fonts: true, label: "homepage 360" },
   { path: "/?lang=de", width: 360, height: 780, fonts: true, label: "homepage 360 (de)" },
+  /* Static localized routes arrive with their text already in the markup, so the
+     runtime repaint must not move anything. */
+  { path: "/de/games/", width: 360, height: 780, fonts: true, label: "/de/games/ 360" },
+  { path: "/ar/games/", width: 360, height: 780, fonts: true, label: "/ar/games/ 360 (rtl)" },
   { path: "/", width: 1280, height: 900, fonts: true, label: "homepage 1280" },
   { path: "/", width: 360, height: 780, fonts: false, label: "homepage 360, webfonts blocked" }
 ].filter((test) => !onlyPath || test.path === onlyPath);

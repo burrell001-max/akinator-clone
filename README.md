@@ -8,6 +8,42 @@ The 50-character guessing game, its character guides, and the engine that answer
 - `site-theme.css`, `guide.css`, `i18n.js` — shared styling and the language menu
 - `main.py`, `feedback.py` — the guessing engine and its JSON endpoints (`/start-game`, `/submit-answer`, `/feedback`), deployed separately using `Procfile` and `requirements.txt`; the browser calls it at `https://akinator-clone-0uf6.onrender.com`
 - `sitemap.xml`, `robots.txt`, `ads.txt`, `llms.txt` — crawler and ad-serving files
+- `de/`, `ja/`, `ar/` … — generated static localized arcade pages; never edit them by hand (see below)
+
+## Static localized pages
+
+The arcade hub and its ten category pages exist as clean, crawlable paths for
+every language the site speaks: `/games/` in English, `/de/games/`,
+`/ja/games/sudoku/`, `/ar/games/puzzle-games/` and so on — 11 routes × 17
+languages = 187 files, all of them real HTML rather than redirects.
+
+```
+node tools/build/build-pages.mjs      # English pages, hreflang blocks, sitemap dates
+node tools/build/build-locales.mjs    # the 187 static localized pages + sitemap entries
+node tools/build/sync-dates.mjs       # <lastmod> from git, then --check in CI
+```
+
+`build-locales.mjs` starts a local server, loads each route with `?lang=<code>`
+in headless Chrome, lets `games/i18n.js` translate the page, and publishes the
+resulting DOM, so the static copy cannot drift from what the runtime renders. It
+then rewrites only what describes *where* a page lives: `<html lang>` plus
+`data-mg-lang`/`data-mg-static`, the self-referencing canonical and `og:url`, the
+hreflang set (English at the clean path, everything else at `/<code>/…`, with
+`x-default` on English), `og:image:alt`, and JSON-LD `url`/`inLanguage`.
+
+Both kinds of URL keep working. `?lang=` links still translate on load, and on a
+route with a static copy their canonical now points at `/<code>/…`. On a static
+page the path decides the language: `games/i18n.js` pins it from
+`data-mg-lang`, an English browser cannot flip `/de/games/` back to English, a
+`?lang=` in the URL still wins, and the switcher navigates between static
+paths instead of stacking a query string on a path that already names a
+language. `tools/qa/check-site.mjs` verifies the files, canonicals, hreflang
+reciprocity and `og:locale`; `check-lang.mjs` loads `/de/games/` in a browser;
+`check-mobile.mjs` and `check-cls.mjs` cover the RTL and CJK layouts.
+
+Only routes whose long-form prose is actually translated are built this way. Game
+pages keep `?lang=`, and the English-only pages (blog, guides, character pages,
+trust and legal) are unchanged; see "Localization coverage" below.
 
 ## Renamed character guides
 

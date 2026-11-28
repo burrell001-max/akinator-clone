@@ -366,6 +366,68 @@ for (const file of htmlFiles) {
 }
 notes.push(`social metadata complete on ${socialPages} page(s)`);
 
+/* ── Static localized routes ───────────────────────────────────────────────
+   /de/games/ and /ja/games/sudoku/ are real files built by
+   tools/build/build-locales.mjs, not redirects: each one names its language,
+   canonicalises to itself, carries the full hreflang set and says something the
+   English page does not. The English page has to name the same set back, or the
+   annotations are not reciprocal and search engines ignore them. */
+const STATIC_ROUTES = ["/games/", ...CATEGORY_ORDER.map((key) => `/games/${CATEGORIES[key].slug}/`)];
+const localizable = langCodes.filter((code) => code !== "en");
+let staticPages = 0;
+for (const code of localizable) {
+  for (const route of STATIC_ROUTES) {
+    const rel = `${code}${route}index.html`;
+    const file = join(ROOT, rel);
+    if (!existsSync(file)) {
+      fail(rel, "missing static localized page (node tools/build/build-locales.mjs)");
+      continue;
+    }
+    const html = await readFile(file, "utf8");
+    const tag = (html.match(/<html[^>]*>/) || [])[0] || "";
+    if (!tag.includes(`lang="${code}"`)) fail(rel, `does not declare lang="${code}"`);
+    if (!tag.includes('data-mg-static="1"')) fail(rel, "lacks data-mg-static, so the runtime cannot pin its language");
+
+    const url = `https://mindgenieai.xyz/${code}${route}`;
+    const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1] || "";
+    if (canonical !== url) fail(rel, `canonical is ${canonical || "missing"}, expected ${url}`);
+    const ogUrl = (html.match(/<meta property="og:url" content="([^"]+)"/) || [])[1] || "";
+    if (ogUrl !== canonical) fail(rel, "og:url does not match the canonical URL");
+    if (/http-equiv="?refresh/i.test(html)) fail(rel, "is a redirect page rather than a localized page");
+
+    const alts = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)];
+    const targets = ["en", ...localizable];
+    for (const target of targets) {
+      const expected = target === "en" ? `https://mindgenieai.xyz${route}` : `https://mindgenieai.xyz/${target}${route}`;
+      const found = alts.find((match) => match[1] === target);
+      if (!found) fail(rel, `missing hreflang="${target}"`);
+      else if (found[2] !== expected) fail(rel, `hreflang ${target} is ${found[2]}, expected ${expected}`);
+    }
+    const xDefault = alts.find((match) => match[1] === "x-default");
+    if (!xDefault || xDefault[2] !== `https://mindgenieai.xyz${route}`) fail(rel, "x-default does not point at the English page");
+    if (!/property="og:locale" content="[a-z]{2}_[A-Z]{2}"/.test(html)) fail(rel, "has no localized og:locale");
+
+    /* A copy that says exactly what the English page says is a duplicate. */
+    const enRel = `${route}index.html`;
+    const enHtml = await readFile(join(ROOT, enRel), "utf8");
+    const enTitle = (enHtml.match(/<title>([^<]*)/) || [])[1] || "";
+    const title = (html.match(/<title>([^<]*)/) || [])[1] || "";
+    if (title === enTitle) fail(rel, `title is still the English one (${title})`);
+    staticPages++;
+  }
+}
+
+for (const route of STATIC_ROUTES) {
+  const rel = `${route}index.html`;
+  const html = await readFile(join(ROOT, rel), "utf8");
+  for (const code of localizable) {
+    if (!html.includes(`hreflang="${code}" href="https://mindgenieai.xyz/${code}${route}"`)) {
+      fail(rel, `does not point hreflang="${code}" at the static localized page`);
+    }
+  }
+}
+notes.push(`${staticPages} static localized page(s) over ${localizable.length} language(s) and ${STATIC_ROUTES.length} route(s)`);
+
 /* ── Storage keys ────────────────────────────────────────────────────────── */
 const storageKeys = new Map();
 for (const file of htmlFiles) {
@@ -471,7 +533,13 @@ for (const page of hreflangPages) {
   if (xDefault !== canonical) fail(page, "x-default does not match the canonical URL");
   for (const [, code, href] of links) {
     if (!href.startsWith("https://mindgenieai.xyz/")) fail(page, `hreflang ${code} is not absolute`);
-    if (code !== "x-default" && !new RegExp(`[?&]lang=${code}$`).test(href)) {
+    /* A route with a static localized copy names its path; everything else
+       selects the language with ?lang=. */
+    const selects = new RegExp(`[?&]lang=${code}$`).test(href)
+      || new RegExp(`^https://mindgenieai\\.xyz/${code}/`).test(href)
+      /* English is the unprefixed URL, so its alternate is the page itself. */
+      || (code === "en" && !/[?&]lang=/.test(href));
+    if (code !== "x-default" && !selects) {
       fail(page, `hreflang ${code} does not select that language`);
     }
   }
