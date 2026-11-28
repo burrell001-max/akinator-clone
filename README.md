@@ -18,9 +18,10 @@ every language the site speaks: `/games/` in English, `/de/games/`,
 languages = 187 files, all of them real HTML rather than redirects.
 
 ```
-node tools/build/build-pages.mjs      # English pages, hreflang blocks, sitemap dates
-node tools/build/build-locales.mjs    # the 187 static localized pages + sitemap entries
-node tools/build/sync-dates.mjs       # <lastmod> from git, then --check in CI
+node tools/build/build-pages.mjs        # English pages, hreflang blocks, sitemap dates
+node tools/build/build-locales.mjs      # the 187 static localized pages + sitemap entries
+node tools/build/build-locales.mjs --check  # CI: render again, fail if a page would change
+node tools/build/sync-dates.mjs         # <lastmod> from git, then --check in CI
 ```
 
 `build-locales.mjs` starts a local server, loads each route with `?lang=<code>`
@@ -30,6 +31,15 @@ then rewrites only what describes *where* a page lives: `<html lang>` plus
 `data-mg-lang`/`data-mg-static`, the self-referencing canonical and `og:url`, the
 hreflang set (English at the clean path, everything else at `/<code>/…`, with
 `x-default` on English), `og:image:alt`, and JSON-LD `url`/`inLanguage`.
+
+`--check` runs that same render and compares instead of writing: it exits
+non-zero when a committed page differs from what the build would produce, when
+one is missing, or when `sitemap.xml` has lost a `<loc>` for it, and it names
+each file it would have changed. It writes nothing, pages or sitemap, so a
+run cannot tidy away the drift it reports. The QA workflow runs it on every
+push and pull request, which is what keeps the 187 files honest: a change to
+`games/i18n.js` or to a dictionary that was not followed by a rebuild now fails
+the build rather than shipping stale copies.
 
 Both kinds of URL keep working. `?lang=` links still translate on load, and on a
 route with a static copy their canonical now points at `/<code>/…`. On a static

@@ -5,6 +5,12 @@
      node tools/build/build-locales.mjs           # every language and route
      node tools/build/build-locales.mjs de        # one language (faster loop)
      node tools/build/build-locales.mjs de games/ # one language, one route
+     node tools/build/build-locales.mjs --check   # render, compare, write nothing
+
+   --check is the CI guard: it renders the same 187 pages, compares each one
+   with the committed copy and exits non-zero when any of them would change (or
+   when sitemap.xml has lost one of their <loc> entries). It writes no page and
+   no sitemap, so a run cannot hide the drift it reports.
 
    Why a browser: the translations live in JavaScript dictionaries, and the
    runtime renderer is games/i18n.js. Re-implementing that pass here would drift
@@ -44,6 +50,7 @@ const ROUTES = [
   })
 ];
 
+const checkOnly = process.argv.includes("--check");
 const args = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
 const langFilter = args[0] || "";
 const routeFilter = args[1] || "";
@@ -113,6 +120,7 @@ function retarget(html, entry, lang) {
 const server = await serve();
 const chrome = await Chrome.launch();
 const written = [];
+const drift = [];
 
 try {
   const page = await chrome.newPage({ url: "about:blank", viewport: { width: 1280, height: 900 } });
@@ -141,25 +149,44 @@ try {
       const html = await page.evaluate("document.documentElement.outerHTML");
       const out = retarget(html, entry, lang);
       const target = join(ROOT, lang.code, entry.route.replace(/^\//, ""), entry.route.endsWith("/") ? "index.html" : "");
+      written.push({ lang: lang.code, route: entry.route, target, bytes: out.length });
+
+      if (checkOnly) {
+        const committed = await readFile(target, "utf8").catch(() => null);
+        if (committed === null) drift.push({ target, why: "missing" });
+        else if (committed !== out) drift.push({ target, why: "differs" });
+        continue;
+      }
+
       await mkdir(dirname(target), { recursive: true });
       await writeFile(target, out);
-      written.push({ lang: lang.code, route: entry.route, target, bytes: out.length });
     }
   }
   await page.close();
 
   /* sitemap.xml: add a <url> for each static copy, and report the total. */
-  let sitemap = await readFile(SITEMAP, "utf8");
+  const sitemap = await readFile(SITEMAP, "utf8");
   const today = new Date().toISOString().slice(0, 10);
+  const missing = written
+    .map((entry) => `${SITE}/${entry.lang}${entry.route}`)
+    .filter((loc) => !sitemap.includes(`<loc>${loc}</loc>`));
+
+  if (checkOnly) {
+    for (const entry of drift) {
+      console.log(`would change (${entry.why}): ${entry.target.slice(ROOT.length).split("\\").join("/")}`);
+    }
+    for (const loc of missing) console.log(`problem: sitemap.xml has no <url> for ${loc}`);
+    console.log(`\n${drift.length} of ${written.length} static page(s) would change; ${missing.length} sitemap URL(s) missing.`);
+    process.exit(drift.length || missing.length ? 1 : 0);
+  }
+
   let added = 0;
-  for (const entry of written) {
-    const loc = `${SITE}/${entry.lang}${entry.route}`;
-    if (sitemap.includes(`<loc>${loc}</loc>`)) continue;
-    const block = `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n  </url>\n`;
-    sitemap = sitemap.replace("</urlset>", `${block}</urlset>`);
+  let next = sitemap;
+  for (const loc of missing) {
+    next = next.replace("</urlset>", `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n  </url>\n</urlset>`);
     added++;
   }
-  await writeFile(SITEMAP, sitemap);
+  await writeFile(SITEMAP, next);
 
   console.log(`${written.length} static page(s) written · ${added} sitemap URL(s) added · ${LANGS.length} languages × ${routes.length} routes`);
 } finally {

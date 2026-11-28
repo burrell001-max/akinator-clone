@@ -15,6 +15,7 @@ a dependency to the site: the pages stay plain HTML/CSS/JS with no build step.
 | `node tools/qa/check-cls.mjs` | Layout stability: a static contract that the homepage keeps the hero subtitle's line box and its metric-matched fallback (and the two-row reservation only in the 349px band where the two faces still disagree), the Play button and the question text, that no page ships an `<img>` without dimensions, and that `.ad-slot` keeps its reserved height in both stylesheets with no ad unit or injected slot anywhere; then measured CLS in headless Chrome on `/` at 360px, `/?lang=de` at 360px, `/` at desktop, and `/` with the webfonts blocked (limit 0.02), plus an empty probe slot measured at 360 and 1280 |
 | `node tools/build/build-pages.mjs` | Regenerates `/games/<category>/` pages, the "more in this category" blocks and every game's social tags from `tools/content/games-data.mjs` |
 | `node tools/build/sync-dates.mjs` | Rewrites every sitemap `<lastmod>` from the date the page prints, or from the UTC date of the commit that last touched it (`--check` reports drift instead of writing) |
+| `node tools/build/build-locales.mjs` | Re-renders the 187 static localized pages (11 arcade routes × 17 languages) from their `?lang=` views and updates the sitemap (`--check` renders them again, writes nothing, and fails when any committed page or its sitemap `<loc>` would change) |
 | `node tools/build/make-og.mjs` | Renders the 41 `og:image` cards into `games/og/` with headless Chrome (`--langs` renders the 17 localized cards into `games/og/lang/`, `--all` both) |
 
 ## Requirements
@@ -44,6 +45,7 @@ node tools/qa/check-cls.mjs --only=/  # just the English homepage cases
 node tools/build/build-pages.mjs      # category pages, related blocks, social tags
 node tools/build/make-og.mjs          # re-render games/og/*.jpg (needs Chrome)
 node tools/build/make-og.mjs --langs  # re-render games/og/lang/*.jpg after a copy change
+node tools/build/build-locales.mjs --check  # did a dictionary change need a rebuild?
 ```
 
 `check-i18n.mjs` loads the dictionaries in a bare `new Function("window", …)`
@@ -220,7 +222,11 @@ pull request, in two jobs:
   `git diff --exit-code`, so a hand edit that drifts from `games-data.mjs` fails
   the build instead of shipping. It also asserts the OG cards are present.
 - **browser** — `win-paths.mjs` against the Chrome already installed on the
-  `ubuntu-latest` image (`CHROME_PATH=/usr/bin/google-chrome`).
+  `ubuntu-latest` image (`CHROME_PATH=/usr/bin/google-chrome`), then
+  `build-locales.mjs --check`, which re-renders all 187 static localized pages
+  and fails when one no longer matches what the build would write. That is the
+  generated-content guard for the localized copies, the counterpart of the
+  `git diff --exit-code` step on the English pages.
 
 No dependencies are installed, no browser is downloaded and no service is
 called, so the workflow costs nothing beyond the runner minutes.
