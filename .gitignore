@@ -1,1 +1,12 @@
 .wrangler/
+
+# Feedback database written by main.py when FEEDBACK_DB_PATH is unset, and the
+# JSONL exports tools/feedback/export.py writes. Neither belongs in the repo:
+# rows are player-submitted and the files are machine-specific.
+feedback.db
+feedback.db-wal
+feedback.db-shm
+data/feedback/
+
+__pycache__/
+*.pyc

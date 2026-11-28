@@ -6,9 +6,86 @@ The 50-character guessing game, its character guides, and the engine that answer
 
 - `index.html` and the other `.html` files — the static site, published by GitHub Pages from `main`
 - `site-theme.css`, `guide.css`, `i18n.js` — shared styling and the language menu
-- `main.py`, `feedback.py` — the guessing engine and its JSON endpoints (`/start-game`, `/submit-answer`, `/feedback`), deployed separately using `Procfile` and `requirements.txt`; the browser calls it at `https://akinator-clone-0uf6.onrender.com`
+- `main.py`, `feedback.py` — the guessing engine and its JSON endpoints (`/start-game`, `/submit-answer`, `/feedback`, plus the token-guarded `/feedback/health` and `/feedback/export`), deployed separately using `Procfile` and `requirements.txt`; the browser calls it at `https://akinator-clone-0uf6.onrender.com`
+- `tools/feedback/export.py` — copies the stored ratings out as JSON Lines; standard library only, so it runs in a Render shell
 - `sitemap.xml`, `robots.txt`, `ads.txt`, `llms.txt` — crawler and ad-serving files
 - `de/`, `ja/`, `ar/` … — generated static localized arcade pages; never edit them by hand (see below)
+
+## Where the ratings live
+
+`/feedback` keeps one row per round: what the genie guessed, whether it was
+right, and — when the player corrects it — who they actually meant. That table
+is the only record of where the engine fails, so it is the one file here whose
+loss actually costs something.
+
+`feedback.py` resolves its database in this order:
+
+1. `FEEDBACK_DB_PATH`, when set;
+2. `/var/data/feedback.db`, when that directory exists (a Render persistent disk);
+3. `feedback.db` beside the code — which Render wipes on every deploy and every
+   spin-down, and which logs a warning at boot precisely because it is a last
+   resort rather than a sensible default.
+
+Both read routes are closed unless `FEEDBACK_EXPORT_TOKEN` is set; while it is
+unset they answer 404, so an unconfigured deployment exposes nothing.
+
+| Route | Returns |
+| --- | --- |
+| `GET /feedback/health` | the `path` the running process is writing to, whether it is `durable`, the row count, and the oldest and newest timestamps |
+| `GET /feedback/export` | every row as JSON Lines, with `X-Feedback-Path`, `X-Feedback-Durable` and `X-Feedback-Rows` headers |
+
+Both take `X-Export-Token: <FEEDBACK_EXPORT_TOKEN>`:
+
+```bash
+curl -sS -H "X-Export-Token: $TOKEN" \
+  https://akinator-clone-0uf6.onrender.com/feedback/health
+curl -sS -H "X-Export-Token: $TOKEN" \
+  https://akinator-clone-0uf6.onrender.com/feedback/export \
+  -o "feedback-$(date +%F).jsonl"
+```
+
+`health` is the only way to answer “where is the database, really”, because the
+path comes from the host's environment and not from this repository. Export
+before the first deploy that moves the path: a deploy replaces the container,
+and whatever an ephemeral path held goes with it.
+
+`tools/feedback/export.py` does the same against a copy of the file — read-only,
+so an export can never rewrite or create a database — and writes
+`data/feedback/feedback-YYYY-MM-DD.jsonl`, which is git-ignored:
+
+```bash
+python tools/feedback/export.py --db /path/to/feedback.db
+```
+
+### Render, by hand
+
+Disks and variables belong to the service on Render, not to this repository, so
+these steps stay manual and in this order:
+
+1. **Shell**, on the instance that is serving now, *before* any deploy — copy
+   out whatever the old path already holds:
+
+   ```bash
+   python -c "import sqlite3,os;p=os.environ.get('FEEDBACK_DB_PATH') or 'feedback.db';print('\n'.join(map(str,sqlite3.connect(p).execute('select * from feedback'))))"
+   ```
+
+   “no such table” means nothing has been stored there since the last restart,
+   so there is nothing to lose. A redeploy before this step is what destroys
+   the rows, because the container is replaced.
+2. **Disks** → *Add Disk*, mount path `/var/data`; 1 GB is far more than this
+   table will ever need. Render attaches disks to paid instance types, so there
+   is no free-tier disk: the free instance has to become Starter first.
+3. **Environment** → `FEEDBACK_DB_PATH=/var/data/feedback.db`, and
+   `FEEDBACK_EXPORT_TOKEN` set to a long random string kept in a password
+   manager — never in this repository.
+4. Deploy, then `GET /feedback/health`. It must report
+   `"path": "/var/data/feedback.db"` and `"durable": true`; a `false` there means
+   the variable or the mount is wrong, and the deploy log warns about it too.
+
+If a paid disk is not wanted, this table moves to Postgres with the same columns
+and `DATABASE_URL` in place of `FEEDBACK_DB_PATH`, but that is a larger change
+than the site needs today — the schema and the poisoning-resistant rule in
+`learn_from_feedback` are written to survive it.
 
 ## Static localized pages
 
