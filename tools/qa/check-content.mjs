@@ -369,6 +369,30 @@ export async function contentChecks(root = ROOT) {
         fail("sitemap.xml", `${entry.loc} has lastmod ${entry.lastmod}, but the last commit that touched ${rel} is ${committed} (node tools/build/sync-dates.mjs)`);
       }
 
+      /* JSON-LD is the third copy of the date, after the visible byline and the
+         sitemap, and it is the one a search result shows. It has to agree with
+         the other two or the page states two different publication days. */
+      const ld = [...html.matchAll(/"date(Published|Modified)":\s*"(\d{4}-\d{2}-\d{2})"/g)];
+      const shown = [...html.matchAll(/<time[^>]*datetime="(\d{4}-\d{2}-\d{2})"/g)].map((match) => match[1]).sort();
+      for (const [, kind, value] of ld) {
+        if (value > today) fail(rel, `JSON-LD date${kind} is in the future (${value})`);
+        if (!shown.length) {
+          fail(rel, `has a JSON-LD date${kind} (${value}) but prints no <time> for it, so nothing can be compared`);
+          continue;
+        }
+        const expected = kind === "Published" ? shown[0] : shown[shown.length - 1];
+        if (value !== expected) {
+          fail(rel, `JSON-LD date${kind} says ${value} but the page prints ${expected}`);
+        }
+      }
+      if (ld.length === 2 && shown.length === 1) {
+        const published = ld.find((match) => match[1] === "Published");
+        const modified = ld.find((match) => match[1] === "Modified");
+        if (published && modified && published[2] !== modified[2]) {
+          fail(rel, `JSON-LD publishes ${published[2]} and modifies ${modified[2]} while the page prints one date (${shown[0]})`);
+        }
+      }
+
       /* A date a visitor can read must be machine-readable, or nothing can
          compare it with the sitemap and a byline can drift for years. */
       const loose = unmarkedDate(html);

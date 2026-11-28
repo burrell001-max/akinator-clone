@@ -89,6 +89,10 @@
     font-size: 21px;
     opacity: .92;
   }
+  /* Right-to-left languages put the glyph on the right and start the text from
+     the right edge, which is what dir="rtl" does to the flex row and the text. */
+  html[dir="rtl"] .card { text-align: right; }
+  html[dir="rtl"] .brand { letter-spacing: .12em; }
   .tags { display: flex; gap: 12px; }
   .tag {
     font-size: 18px;
@@ -123,6 +127,7 @@
     try {
       data = JSON.parse(decodeURIComponent(location.hash.slice(1)));
     } catch (error) { data = {}; }
+    if (data.dir === "rtl") document.documentElement.setAttribute("dir", "rtl");
     var gradient = data.gradient || "#4338ca,#be185d";
     document.getElementById("card").style.setProperty("--grad", "linear-gradient(135deg, " + gradient + ")");
     document.getElementById("label").textContent = data.label || "Games";

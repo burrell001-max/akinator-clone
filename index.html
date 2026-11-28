@@ -2647,6 +2647,13 @@
             document.title = LANG === 'en' ? 'MindGenie AI: Free Character Guessing Game' : socialTitle;
             const locale = document.querySelector('meta[property="og:locale"]');
             if (locale) locale.setAttribute('content', LANG === 'en' ? 'en_US' : (META_LOCALES[LANG] || 'en_US'));
+            /* The share card is part of the message: every language has its own
+               rendered card under /og/lang/ (tools/build/make-og.mjs --langs),
+               and English keeps the authored og-image.jpg. */
+            document.querySelectorAll('meta[property="og:image"], meta[name="twitter:image"]').forEach(el => {
+                if (!el.dataset.en) el.dataset.en = el.getAttribute('content') || '';
+                el.setAttribute('content', LANG === 'en' ? el.dataset.en : 'https://mindgenieai.xyz/games/og/lang/' + LANG + '.jpg');
+            });
             document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
             document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
             optionButtons.forEach(btn => { btn.dataset.label = t('a' + btn.dataset.key); });

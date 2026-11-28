@@ -1,18 +1,22 @@
 #!/usr/bin/env node
-/* Renders the Open Graph cards in /games/og/ with the headless browser the QA
-   harness already uses — no image library, no service, no build step.
+/* Renders the Open Graph cards with the headless browser the QA harness already
+   uses — no image library, no service, no build step.
 
-     node tools/build/make-og.mjs            # all cards
+     node tools/build/make-og.mjs            # every game and category card
      node tools/build/make-og.mjs memory     # just names containing "memory"
+     node tools/build/make-og.mjs --langs    # the 17 localized site cards
+     node tools/build/make-og.mjs --all      # both sets
 
    Output: games/og/<game-slug>.jpg and games/og/category-<category-slug>.jpg,
+   plus og/lang/<code>.jpg for every non-English language in /langs.js. All
    1200x630 JPEGs around 60-90 KB each. Re-runnable; the build is deterministic
    apart from font rasterisation.
 */
 
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import vm from "node:vm";
 import { Chrome, serve, ROOT } from "../qa/lib.mjs";
 import { CATEGORIES, CATEGORY_ORDER, GAMES } from "../content/games-data.mjs";
 
@@ -38,7 +42,49 @@ function shorten(text, max) {
   return cut.slice(0, cut.lastIndexOf(" ") > 40 ? cut.lastIndexOf(" ") : cut.length) + "…";
 }
 
-const cards = [
+/* ── Localized site cards ──────────────────────────────────────────────────
+   One card per language, used as the ?lang= og:image on the homepage, the hub
+   and the category pages (games/i18n.js and the homepage swap it at runtime).
+   The strings come from the dictionaries the pages use, so a card and the share
+   text beside it can never disagree. The dictionaries are browser scripts that
+   only assign to window.I18N, so they run here in a bare sandbox. */
+async function languageCards() {
+  const context = { window: {} };
+  context.window.window = context.window;
+  vm.createContext(context);
+  try {
+    vm.runInContext(await readFile(join(ROOT, "langs.js"), "utf8"), context);
+    vm.runInContext(await readFile(join(ROOT, "i18n.js"), "utf8"), context);
+  } catch (error) {
+    console.error(`could not read the dictionaries: ${error.message}`);
+    return [];
+  }
+  const LANGS = context.window.LANGS || [];
+  const I18N = context.window.I18N || {};
+  const cards = [];
+  for (const lang of LANGS) {
+    if (lang.code === "en") continue;
+    const dict = I18N[lang.code] || {};
+    if (!dict.hello) {
+      console.error(`note: ${lang.code} has no greeting, so it keeps the English card`);
+      continue;
+    }
+    cards.push({
+      name: `lang/${lang.code}`,
+      label: lang.name,
+      title: dict.hello,
+      sub: shorten(dict.meta_desc || "", 96),
+      tags: [],
+      glyph: "🔮",
+      foot: "mindgenieai.xyz",
+      gradient: "#4f46e5,#be185d",
+      dir: lang.rtl ? "rtl" : "ltr"
+    });
+  }
+  return cards;
+}
+
+const games = [
   {
     name: "hub",
     label: "Games hub",
@@ -75,10 +121,16 @@ const cards = [
   })
 ];
 
-const filter = process.argv[2];
-const wanted = filter ? cards.filter((card) => card.name.includes(filter)) : cards;
+const argv = process.argv.slice(2);
+const langsOnly = argv.includes("--langs");
+const all = argv.includes("--all");
+const filter = argv.find((arg) => !arg.startsWith("--"));
 
-await mkdir(OUT, { recursive: true });
+let wanted;
+if (langsOnly) wanted = await languageCards();
+else if (all) wanted = [...games, ...(await languageCards())];
+else wanted = filter ? games.filter((card) => card.name.includes(filter)) : games;
+
 const server = await serve(ROOT);
 const chrome = await Chrome.launch();
 let written = 0;
@@ -101,12 +153,14 @@ try {
       format: "jpeg",
       quality: 88
     });
-    await writeFile(join(OUT, `${card.name}.jpg`), image);
+    const target = join(OUT, `${card.name}.jpg`);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, image);
     written++;
     process.stdout.write(`.${written % 40 === 0 ? "\n" : ""}`);
   }
   await page.close();
-  console.log(`\n${written} cards written to games/og/`);
+  console.log(`\n${written} cards written`);
 } finally {
   await chrome.close();
   await server.close();

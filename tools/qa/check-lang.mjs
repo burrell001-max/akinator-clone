@@ -159,6 +159,10 @@ async function state(page) {
     search: location.search,
     desc: (document.querySelector('meta[name="description"]') || {}).content || "",
     locale: (document.querySelector('meta[property="og:locale"]') || {}).content || "",
+    image: (document.querySelector('meta[property="og:image"]') || {}).content || "",
+    twitterImage: (document.querySelector('meta[name="twitter:image"]') || {}).content || "",
+    socialTitle: (document.querySelector('meta[property="og:title"]') || {}).content || "",
+    pageTitle: document.title || "",
     h1: (document.querySelector("h1") || {}).textContent || "",
     lede: (document.querySelector(".lede") || {}).textContent || "",
     card: (document.querySelector(".game-card p, .cat-card p") || {}).textContent || ""
@@ -169,7 +173,9 @@ const cases = [
   { path: "/?lang=de", code: "de", label: "homepage", english: /Hello, I am MindGenie/, locale: "de_DE" },
   { path: "/games/?lang=pt", code: "pt", label: "hub", english: /Mind & Puzzle Games|Instant-play browser games/, locale: "pt_PT" },
   { path: "/games/brain-games/?lang=de", code: "de", label: "category", english: /Brain Games|The widest shelf/, locale: "de_DE" },
-  { path: "/games/word-anagram.html?lang=pt", code: "pt", label: "game", english: /^Anagram Hunt$/, locale: "pt_PT" }
+  /* A game page keeps its own artwork: there is no per-game card in eighteen
+     languages, and the picture is worth more than a translated label. */
+  { path: "/games/word-anagram.html?lang=pt", code: "pt", label: "game", english: /^Anagram Hunt$/, locale: "pt_PT", keepCard: true }
 ];
 
 for (const test of cases) {
@@ -182,6 +188,15 @@ for (const test of cases) {
   if (!translated) fail(`${test.label}: ?lang=${test.code} did not translate the heading (${s.h1})`);
   if (!descTranslated) fail(`${test.label}: ?lang=${test.code} did not localize the description (${s.desc})`);
   if (s.locale !== test.locale) fail(`${test.label}: og:locale is ${s.locale}, expected ${test.locale}`);
+  /* The card image and the title travel with the share, so they have to follow
+     the language the visitor is looking at. */
+  if (test.keepCard) {
+    if (!/\/games\/og\/word-anagram\.jpg$/.test(s.image)) fail(`${test.label}: ?lang=${test.code} replaced the game's own card (${s.image})`);
+  } else if (!s.image.endsWith(`/og/lang/${test.code}.jpg`)) {
+    fail(`${test.label}: ?lang=${test.code} still shares the English card (${s.image})`);
+  }
+  if (s.twitterImage !== s.image) fail(`${test.label}: twitter:image (${s.twitterImage}) differs from og:image (${s.image})`);
+  if (s.socialTitle !== s.pageTitle) fail(`${test.label}: og:title (${s.socialTitle}) differs from the page title (${s.pageTitle})`);
   if (test.label === "homepage") {
     const shelf = await page.evaluate(`({
       title: (document.querySelector(".fb-card-title") || {}).textContent || "",
@@ -191,6 +206,21 @@ for (const test of cases) {
     if (shelf.pill === "All Games") fail(`homepage shelf filter is still English (${shelf.pill})`);
   }
   if (!problems.length) pass(`${test.label}: ?lang=${test.code} opens translated and persists`);
+  await page.close();
+}
+
+/* Coming back to English has to restore the authored card and title, not leave
+   the last localized ones in place. */
+{
+  const before = problems.length;
+  const page = await fresh("/?lang=de");
+  const german = await state(page);
+  await page.goto(base + "/?lang=en");
+  const english = await state(page);
+  if (!german.image.endsWith("/og/lang/de.jpg")) fail(`homepage: ?lang=de did not switch the share card (${german.image})`);
+  if (!/\/og-image\.jpg$/.test(english.image)) fail(`homepage: ?lang=en did not restore the English card (${english.image})`);
+  if (english.socialTitle !== "MindGenie AI: Free Character Guessing Game") fail(`homepage: ?lang=en left the localized og:title (${english.socialTitle})`);
+  if (problems.length === before) pass("homepage: English restores the authored share card and title");
   await page.close();
 }
 

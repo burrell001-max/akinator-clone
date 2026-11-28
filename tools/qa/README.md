@@ -12,10 +12,10 @@ a dependency to the site: the pages stay plain HTML/CSS/JS with no build step.
 | `node tools/qa/win-paths.mjs` | Browser: every arcade game played from its initial state to a win, then the stored record and the reset path; plus the hub's category links |
 | `node tools/qa/check-mobile.mjs` | 360px sweep: 47 pages (home, hub, ten shelves, ten games, guides, blog, character pages, legal pages, five `?lang=` views) with no document wider than the viewport, no control clipped by its own box, no broken or collapsed image, and no console error; deliberate horizontal scrollers and the fixed, clipped starfield are exempt |
 | `node tools/qa/check-lang.mjs` | Language contract: all 18 languages carry the 30 hub/category prose strings, `de`/`pt` cover every UI key, title, instruction, category and hub string without falling back to English, every key page has 18 hreflang alternates plus `x-default`, and `?lang=` on the homepage, hub, category and game pages sets `<html lang/dir>`, `localStorage`, the localized description and `og:locale`; unknown codes fall back, and both switchers write the query string back |
-| `node tools/qa/check-cls.mjs` | Layout stability: a static contract that the homepage still reserves height for the hero subtitle (both the line box and the two-line phone slot), the Play button and the question text, and that no page ships an `<img>` without dimensions; then measured CLS in headless Chrome on `/` at 360px, `/?lang=de` at 360px, `/` at desktop, and `/` with the webfonts blocked (limit 0.02) |
+| `node tools/qa/check-cls.mjs` | Layout stability: a static contract that the homepage keeps the hero subtitle's line box and its metric-matched fallback (and the two-row reservation only in the 349px band where the two faces still disagree), the Play button and the question text, that no page ships an `<img>` without dimensions, and that `.ad-slot` keeps its reserved height in both stylesheets with no ad unit or injected slot anywhere; then measured CLS in headless Chrome on `/` at 360px, `/?lang=de` at 360px, `/` at desktop, and `/` with the webfonts blocked (limit 0.02), plus an empty probe slot measured at 360 and 1280 |
 | `node tools/build/build-pages.mjs` | Regenerates `/games/<category>/` pages, the "more in this category" blocks and every game's social tags from `tools/content/games-data.mjs` |
 | `node tools/build/sync-dates.mjs` | Rewrites every sitemap `<lastmod>` from the date the page prints, or from the UTC date of the commit that last touched it (`--check` reports drift instead of writing) |
-| `node tools/build/make-og.mjs` | Renders the 41 `og:image` cards into `games/og/` with headless Chrome |
+| `node tools/build/make-og.mjs` | Renders the 41 `og:image` cards into `games/og/` with headless Chrome (`--langs` renders the 17 localized cards into `games/og/lang/`, `--all` both) |
 
 ## Requirements
 
@@ -43,6 +43,7 @@ node tools/qa/check-cls.mjs --only=/  # just the English homepage cases
 # Only after editing tools/content/games-data.mjs: rebuild what it generates.
 node tools/build/build-pages.mjs      # category pages, related blocks, social tags
 node tools/build/make-og.mjs          # re-render games/og/*.jpg (needs Chrome)
+node tools/build/make-og.mjs --langs  # re-render games/og/lang/*.jpg after a copy change
 ```
 
 `check-i18n.mjs` loads the dictionaries in a bare `new Function("window", …)`
@@ -84,6 +85,27 @@ updated, meta or last-updated block shows a date without a
 blog index advertises a date the linked post does not carry. Full history is
 required, so the CI checkout uses `fetch-depth: 0`; in CI a shallow clone now
 fails instead of quietly skipping the git half.
+The dates exist three times — the visible `<time>` byline, the JSON-LD
+`datePublished`/`dateModified` and the sitemap `<lastmod>` — and the check
+compares all three: JSON-LD must repeat the first and last dates the page
+prints, must never be in the future, and a page that prints one date cannot
+claim two.
+
+Social metadata is checked in three layers. Every page must carry `og:title`,
+`og:description`, `og:image`, `og:locale`, `twitter:card`, `twitter:title`,
+`twitter:description` and `twitter:image` (redirect aliases and the
+search-console verification file are skipped). The game and category cards in
+`games/og/` must exist, be absolute and stay unique per page. And a shared
+`?lang=` link must not keep the English picture: `games/og/lang/<code>.jpg` is
+rendered for all 17 non-English languages by
+`node tools/build/make-og.mjs --langs`, every file must be a 1200x630 JPEG over
+20 KB, and both localizers must still point at it. English keeps
+`og-image.jpg`, and a game page keeps its own artwork on purpose, because there
+is no per-game card in eighteen languages. `check-lang.mjs` proves the runtime
+half in the browser: on `/?lang=de` the `og:image` is the German card and the
+`og:title` matches the page title, a game page keeps its own card, and `?lang=en`
+restores the authored image and title.
+
 `check-site.mjs` imports the same
 `contentChecks()` function, so the CI step that already runs on every push
 covers these checks; run this file directly when you want the word-count

@@ -450,6 +450,7 @@
     he: "he_IL", it: "it_IT", ja: "ja_JP", ko: "ko_KR", nl: "nl_NL", pl: "pl_PL",
     pt: "pt_PT", ru: "ru_RU", tr: "tr_TR", id: "id_ID", vi: "vi_VN", fa: "fa_IR"
   };
+  var OG_LANG_IMAGE = "https://mindgenieai.xyz/games/og/lang/";
   var META_SELECTORS = [
     'meta[name="description"]',
     'meta[property="og:title"]',
@@ -513,6 +514,21 @@
       var localeValue = current === "en" ? (locale.getAttribute("data-en") || "en_US") : (OG_LOCALE[current] || "en_US");
       if (locale.getAttribute("content") !== localeValue) locale.setAttribute("content", localeValue);
     }
+
+    /* The card image carries the language too. One rendered card per language
+       lives in /og/lang/, built by tools/build/make-og.mjs --langs, and the
+       generic pages (hub and the ten categories) point at it. A game page keeps
+       its own art: there is no per-game card for eighteen languages, and the
+       game's picture is worth more than a translated label. */
+    ['meta[property="og:image"]', 'meta[name="twitter:image"]'].forEach(function (selector) {
+      var el = metaEl(selector);
+      if (!el) return;
+      if (!el.hasAttribute("data-en")) el.setAttribute("data-en", el.getAttribute("content") || "");
+      var english = el.getAttribute("data-en") || "";
+      var generic = /\/(?:og-image|hub|category-[a-z-]+)\.jpg$/.test(english);
+      var value = current === "en" || !generic ? english : OG_LANG_IMAGE + current + ".jpg";
+      if (el.getAttribute("content") !== value) el.setAttribute("content", value);
+    });
   }
 
   /* ── Page rendering ── */

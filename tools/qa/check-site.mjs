@@ -287,6 +287,85 @@ for (const key of CATEGORY_ORDER) {
 social("games/index.html", hubHtml);
 notes.push(`${ogImages.size} social images referenced`);
 
+/* ── Localized social cards ────────────────────────────────────────────────
+   A shared ?lang= link should not carry an English picture. Every language in
+   /langs.js other than English has its own 1200x630 card in og/lang/, rendered
+   by tools/build/make-og.mjs --langs, and both localizers point the share at
+   it. English keeps og-image.jpg, and the game and category cards in games/og/
+   are untouched. */
+const langsSource = await readFile(join(ROOT, "langs.js"), "utf8");
+const langCodes = [...langsSource.matchAll(/\{\s*code:\s*'([a-z]{2})'/g)].map((match) => match[1]);
+if (langCodes.length < 17) fail("langs.js", `only ${langCodes.length} languages found, expected 18 with English`);
+
+/* Dimensions from the JPEG's start-of-frame marker: cheaper than decoding and
+   enough to prove the card really rendered at 1200x630. */
+function jpegSize(buffer) {
+  if (buffer[0] !== 0xff || buffer[1] !== 0xd8) return null;
+  for (let i = 2; i + 9 < buffer.length; ) {
+    if (buffer[i] !== 0xff) { i++; continue; }
+    const marker = buffer[i + 1];
+    const length = buffer.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { width: buffer.readUInt16BE(i + 7), height: buffer.readUInt16BE(i + 5) };
+    }
+    if (length < 2) break;
+    i += 2 + length;
+  }
+  return null;
+}
+
+let langCards = 0;
+for (const code of langCodes) {
+  if (code === "en") continue;
+  const rel = `games/og/lang/${code}.jpg`;
+  const file = join(ROOT, rel);
+  if (!existsSync(file)) {
+    fail(rel, `no localized social card for ?lang=${code} (node tools/build/make-og.mjs --langs)`);
+    continue;
+  }
+  const bytes = await readFile(file);
+  const size = jpegSize(bytes);
+  if (!size) fail(rel, "is not a JPEG");
+  else if (size.width !== 1200 || size.height !== 630) fail(rel, `is ${size.width}x${size.height}, expected 1200x630`);
+  if (bytes.length < 20000) fail(rel, `is only ${bytes.length} bytes, so the render probably failed`);
+  langCards++;
+}
+for (const rel of ["games/i18n.js", "index.html"]) {
+  const source = await readFile(join(ROOT, rel), "utf8");
+  if (!source.includes("games/og/lang/")) fail(rel, "no longer points ?lang= shares at the localized games/og/lang/ card");
+}
+if (!existsSync(join(ROOT, "og-image.jpg"))) fail("og-image.jpg", "the English fallback card is missing");
+notes.push(`${langCards} localized social card(s) for ${langCodes.length} language(s), English fallback intact`);
+
+/* Every page needs the full social set, not just the games: a share of a guide
+   or a legal page must render a card and a description too. Redirect aliases
+   and the search-console verification file are not pages and are skipped. */
+let socialPages = 0;
+let redirectStubs = 0;
+for (const file of htmlFiles) {
+  const html = await readFile(file, "utf8");
+  const rel = relative(ROOT, file).replace(/\\/g, "/");
+  if (rel.startsWith("tools/")) continue;
+  if (!/<html[\s>]/i.test(html) || /http-equiv="?refresh|location\.replace\(/.test(html)) {
+    redirectStubs++;
+    continue;
+  }
+  for (const [needle, label] of [
+    ['property="og:title"', "og:title"],
+    ['property="og:description"', "og:description"],
+    ['property="og:image"', "og:image"],
+    ['property="og:locale"', "og:locale"],
+    ['name="twitter:card"', "twitter:card"],
+    ['name="twitter:title"', "twitter:title"],
+    ['name="twitter:description"', "twitter:description"],
+    ['name="twitter:image"', "twitter:image"]
+  ]) {
+    if (!html.includes(needle)) fail(rel, `missing ${label}`);
+  }
+  socialPages++;
+}
+notes.push(`social metadata complete on ${socialPages} page(s)`);
+
 /* ── Storage keys ────────────────────────────────────────────────────────── */
 const storageKeys = new Map();
 for (const file of htmlFiles) {
