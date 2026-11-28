@@ -665,10 +665,24 @@ if (untranslated.size) {
     const slug = (page.match(/data-mg-standfirst="([a-z0-9-]+)"/) || [])[1];
     if (slug && !SLUGS.includes(slug)) fail(`a game page declares data-mg-standfirst="${slug}", which is not a game slug`);
   }
-  const withRelated = html.filter((page) => /<!-- mg-related:start/.test(page)).length;
-  if (withRelated) note(`ui coverage: ${withRelated} game page(s) carry a generated "More in …" block in English only`);
-  const tagCount = html.reduce((total, page) => total + (page.match(/class="tag"/g) || []).length, 0);
-  if (tagCount) note(`ui coverage: ${tagCount} generated tag chip(s) on game and category cards are English metadata`);
+  /* The generated "More in …" block is written in English and translated by
+     games/i18n.js at render time, so what matters is that every part of it is
+     wired: the heading, the category name, the count link, the "also try"
+     label, the hub link, the sibling titles and their difficulty chips. */
+  const relatedBlocks = html
+    .map((page) => page.slice(page.indexOf("<!-- mg-related:start"), page.indexOf("<!-- mg-related:end -->")))
+    .filter((block) => block.length > 0);
+  const unwiredBlocks = relatedBlocks.filter((block) =>
+    !/data-i18n="more_in"/.test(block) ||
+    !/data-mg-cat="/.test(block) ||
+    !/data-mg-count="category_count"/.test(block) ||
+    !/data-i18n="also_try"/.test(block) ||
+    !/data-i18n="hub_link"/.test(block)
+  ).length;
+  if (unwiredBlocks) fail(`${unwiredBlocks} generated "More in …" block(s) are not wired to the dictionaries`);
+  const tagChips = html.flatMap((page) => page.match(/<span class="tag"[^>]*>/g) || []);
+  const unwiredTags = tagChips.filter((chip) => !/data-(mg-text|i18n)="/.test(chip)).length;
+  if (unwiredTags) fail(`${unwiredTags} tag chip(s) on game and category cards carry no translation hook`);
 }
 
 /* ── Report ───────────────────────────────────────────────────────────── */

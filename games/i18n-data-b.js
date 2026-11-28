@@ -288,7 +288,7 @@ window.MGI18N_DATA_B = {
       solved: "完成", filled: "入力済み", of: "/", daily: "デイリー",
       free_note: "無料 · アカウント不要 · ブラウザで遊べます",
       how_to_play: "遊び方", rules: "ルールと得点", tips: "コツ",
-      more_in: "ほかの", also_try: "こちらもどうぞ", hub_link: "ハブ全体",
+      more_in: "その他:", also_try: "こちらもどうぞ", hub_link: "ハブ全体",
       english_note: "詳しいガイドは下に英語で記載しています。",
       correct: "正解", wrong: "おしい", try_again: "もう一度",
       win: "クリア", lose: "ゲームオーバー", games_count: "{n} 本のゲーム",

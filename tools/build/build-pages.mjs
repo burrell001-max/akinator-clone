@@ -364,20 +364,20 @@ function relatedBlock(game) {
   return `${RELATED_START}
     <section class="mg-related" aria-labelledby="mg-related-title">
       <div class="section-head">
-        <h2 id="mg-related-title">More in ${esc(cat.name)}</h2>
-        <a class="mg-related-all" href="/games/${cat.slug}/">All ${inCategory(home).length} ${esc(cat.name.toLowerCase())} &rarr;</a>
+        <h2 id="mg-related-title"><span data-i18n="more_in">More in</span> <span data-mg-cat="${home}">${esc(cat.name)}</span></h2>
+        <a class="mg-related-all" href="/games/${cat.slug}/"><span data-mg-count="category_count" data-mg-n="${inCategory(home).length}">All ${inCategory(home).length} ${esc(cat.name.toLowerCase())}</span> &rarr;</a>
       </div>
       <div class="grid mg-related-grid">
 ${siblings.map((other) => `        <a class="card" href="/games/${other.slug}.html">
           <span class="cat-card-glyph" aria-hidden="true">${other.glyph}</span>
-          <h3>${esc(other.name)}</h3>
+          <h3 data-mg-title="${other.slug}">${esc(other.name)}</h3>
           <p>${esc(other.blurb)}</p>
-          <span class="tag">${esc(other.difficulty)}</span>
+          <span class="tag" data-mg-text="${DIFFICULTY_KEY[other.difficulty] || "medium"}">${esc(other.difficulty)}</span>
         </a>`).join("\n")}
       </div>
-      <p class="mg-related-alt">Also try:
-${alsoTry.map((other) => `        <a href="/games/${other.slug}.html">${esc(other.name)}</a> <span class="mg-dot" aria-hidden="true">&middot;</span>`).join("\n")}
-        <a href="/games/">the full hub</a>
+      <p class="mg-related-alt"><span data-i18n="also_try">Also try</span>:
+${alsoTry.map((other) => `        <a href="/games/${other.slug}.html" data-mg-title="${other.slug}">${esc(other.name)}</a> <span class="mg-dot" aria-hidden="true">&middot;</span>`).join("\n")}
+        <a href="/games/" data-i18n="hub_link">the full hub</a>
       </p>
     </section>
     ${RELATED_END}`;
