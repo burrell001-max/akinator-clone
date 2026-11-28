@@ -57,6 +57,24 @@ so an export can never rewrite or create a database — and writes
 python tools/feedback/export.py --db /path/to/feedback.db
 ```
 
+### What learning does with them
+
+A rating carries the answers the round was played with, because those answers
+are the evidence: they say which traits the player meant. A wrong guess is
+acted on only once **three separate sessions** report the same guessed → actual
+pair, and only for a character already in the roster. At that point the engine
+adopts the consensus of the answers those rounds covered, and adopts it again at
+six, nine and so on as more sessions agree. A correct rating is verified by
+nobody, so it moves the profile by a quarter instead of rewriting it.
+
+The result lives in `learned_traits`; `_profiles()` in `main.py` merges it over
+`CHARACTERS` when a session's pool is built, so a correction reaches the next
+round and survives a restart. `GET /feedback/health` reports `learned_traits`
+and `correction_rounds`, which is how you see it happening. Corrections are
+anchored to the guess the server actually made — a client cannot invent a pair
+it never played — and a correction naming an unknown character is ignored, which
+makes it a roster gap worth reading rather than a trait error.
+
 ### Render, by hand
 
 Disks and variables belong to the service on Render, not to this repository, so

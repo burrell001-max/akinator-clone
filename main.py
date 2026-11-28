@@ -6,7 +6,7 @@ import random
 from datetime import date
 import time
 
-from feedback import router as feedback_router, set_session_lookup
+from feedback import router as feedback_router, learned_traits, set_character_roster, set_session_lookup
 
 app = FastAPI()
 
@@ -346,6 +346,28 @@ CHARACTERS = {
 # thinking of a roster character that is not in today's pool can never be guessed.
 DAILY_CHARACTER_COUNT = len(CHARACTERS)
 
+# The roster is hand-written; the feedback table can move individual traits.
+# Registering it here lets feedback.py refuse a correction that names a
+# character this engine could never have guessed.
+set_character_roster(CHARACTERS)
+
+
+def _profiles() -> Dict[str, Dict[str, float]]:
+    """The roster as the engine should see it: static traits with whatever the
+    feedback table has learned merged over them.
+
+    Read per session rather than cached, so a correction reaches the very next
+    game. A database that cannot be read leaves the static roster in place —
+    learning is a bonus, never a reason for a round to fail.
+    """
+    learned = learned_traits()
+    if not learned:
+        return dict(CHARACTERS)
+    return {
+        name: ({**profile, **learned[name]} if learned.get(name) else profile)
+        for name, profile in CHARACTERS.items()
+    }
+
 # --- ADAPTIVE QUESTION SELECTION ---
 # Instead of asking a fixed, pre-shuffled list of 10 questions, we pick each
 # question on the fly based on the answers given so far: whichever remaining
@@ -441,7 +463,8 @@ def get_daily_character_pool():
     rng = random.Random(today_str)
     rng.shuffle(all_chars)
     pool = all_chars[:DAILY_CHARACTER_COUNT]
-    return {name: CHARACTERS[name] for name in pool}
+    profiles = _profiles()
+    return {name: profiles[name] for name in pool}
 
 
 
@@ -461,7 +484,10 @@ THEMES = {
 
 def get_theme_pool(theme):
     names = [n for n in THEMES.get(theme, []) if n in CHARACTERS]
-    return {n: CHARACTERS[n] for n in names} if len(names) >= 2 else None
+    if len(names) < 2:
+        return None
+    profiles = _profiles()
+    return {n: profiles[n] for n in names}
 
 
 class AnswerInput(BaseModel):
@@ -546,6 +572,10 @@ def submit_answer(data: AnswerInput):
         if normalised < best_score:
             best_score = normalised
             best_match = character
+
+    # Remembered so /feedback can check the rating against the guess this
+    # session was actually given, instead of trusting the client's version.
+    session["guess"] = best_match
 
     return {
         "status": "guess",
