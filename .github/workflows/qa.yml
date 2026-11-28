@@ -66,7 +66,7 @@ jobs:
   browser:
     name: Game win paths, language contract, 360px sweep and layout stability
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -74,6 +74,14 @@ jobs:
           node-version: 22
       - name: Browser version
         run: google-chrome --version
+      - name: Static localized pages match build-locales.mjs
+        # Re-renders the 187 static localized pages from their ?lang= views,
+        # writes nothing, and fails when a committed page (or its sitemap
+        # <loc>) would change: the localized counterpart of the
+        # `git diff --exit-code` step on the English pages.
+        run: node tools/build/build-locales.mjs --check
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - name: Play every game to a win
         run: node tools/qa/win-paths.mjs
         env:
