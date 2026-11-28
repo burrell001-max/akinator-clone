@@ -32,7 +32,7 @@ const load = async (...files) => {
     new Function("window", source)(sandbox);
   }
 };
-await load("langs.js", "i18n.js", "faq-i18n.js", "games/i18n-slugs.js");
+await load("langs.js", "i18n.js", "faq-i18n.js", "home-i18n.js", "games/i18n-slugs.js");
 await load(
   "games/i18n-data-a.js", "games/i18n-data-b.js", "games/i18n-data-c.js",
   "games/i18n-data-d.js", "games/i18n-data-e.js", "games/i18n-data-f.js",
