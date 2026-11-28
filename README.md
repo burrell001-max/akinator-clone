@@ -8,6 +8,7 @@ The 50-character guessing game, its character guides, and the engine that answer
 - `site-theme.css`, `guide.css`, `i18n.js` — shared styling and the language menu
 - `main.py`, `feedback.py` — the guessing engine and its JSON endpoints (`/start-game`, `/submit-answer`, `/feedback`, plus the token-guarded `/feedback/health` and `/feedback/export`), deployed separately using `Procfile` and `requirements.txt`; the browser calls it at `https://akinator-clone-0uf6.onrender.com`
 - `tools/feedback/export.py` — copies the stored ratings out as JSON Lines; standard library only, so it runs in a Render shell
+- `tests/` — the learning gate as standard-library `unittest` tests, run by CI with `python -m unittest discover -s tests`
 - `sitemap.xml`, `robots.txt`, `ads.txt`, `llms.txt` — crawler and ad-serving files
 - `de/`, `ja/`, `ar/` … — generated static localized arcade pages; never edit them by hand (see below)
 
@@ -33,6 +34,7 @@ unset they answer 404, so an unconfigured deployment exposes nothing.
 | --- | --- |
 | `GET /feedback/health` | the `path` the running process is writing to, whether it is `durable`, the row count, and the oldest and newest timestamps |
 | `GET /feedback/export` | every row as JSON Lines, with `X-Feedback-Path`, `X-Feedback-Durable` and `X-Feedback-Rows` headers |
+| `GET /feedback/gaps` | characters players named that the roster does not contain, most-named first |
 
 Both take `X-Export-Token: <FEEDBACK_EXPORT_TOKEN>`:
 
@@ -69,11 +71,14 @@ moves the profile by a quarter instead of rewriting it.
 
 The result lives in `learned_traits`; `_profiles()` in `main.py` merges it over
 `CHARACTERS` when a session's pool is built, so a correction reaches the next
-round and survives a restart. `GET /feedback/health` reports `learned_traits`
-and `corrections_applied`, which is how you see it happening. Corrections are
-anchored to the guess the server actually made — a client cannot invent a pair
-it never played — and a correction naming an unknown character is ignored, which
-makes it a roster gap worth reading rather than a trait error.
+round and survives a restart. `GET /feedback/health` reports `learned_traits`,
+`corrections_applied` and `roster_gaps`, which is how you see it happening.
+Corrections are anchored to the guess the server actually made — a client cannot
+invent a pair it never played — and a name the roster does not contain is stored
+in `roster_gaps` and served by `GET /feedback/gaps`, because that is somebody
+the genie could never have guessed: a content backlog, not a trait error. Names
+are matched against the roster ignoring case, so a player typing `batman` still
+corrects Batman.
 
 ### Render, by hand
 

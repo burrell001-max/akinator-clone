@@ -194,6 +194,18 @@ def _init_db():
             )
             """
         )
+        # Characters players named that the engine has never heard of. Not
+        # errors: each row is somebody it could not have guessed, so this is a
+        # content backlog rather than a log to clear.
+        db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS roster_gaps (
+                name      TEXT PRIMARY KEY COLLATE NOCASE,
+                sessions  INTEGER NOT NULL,
+                last_seen REAL NOT NULL
+            )
+            """
+        )
         db.commit()
 
 
@@ -268,13 +280,33 @@ CORRECTION_STEP = 1.0    # three agreeing sessions: adopt their consensus
 REINFORCE_STEP = 0.25    # one unverified correct rating: nudge, don't adopt
 
 _roster = None
+_roster_by_casefold = {}
 
 
 def set_character_roster(roster):
-    """main.py registers its CHARACTERS table, so a correction naming a character
-    the roster has never heard of teaches nothing and is left for review."""
-    global _roster
+    """main.py registers its CHARACTERS table, so a correction can be checked
+    against the characters this engine can guess. The casefolded index is what
+    lets a player typing "batman" still correct Batman, and what keeps a
+    spelling mistake out of the roster-gap list."""
+    global _roster, _roster_by_casefold
     _roster = roster
+    _roster_by_casefold = {name.casefold(): name for name in roster}
+
+
+def _canonical_character(name: Optional[str]) -> Optional[str]:
+    """The roster's spelling of a name, or None when the roster lacks it."""
+    if not name:
+        return None
+    return _roster_by_casefold.get(name.casefold())
+
+
+def _record_gap(db, name: str) -> None:
+    now = time.time()
+    db.execute(
+        "INSERT INTO roster_gaps (name, sessions, last_seen) VALUES (?, 1, ?) "
+        "ON CONFLICT(name) DO UPDATE SET sessions = sessions + 1, last_seen = excluded.last_seen",
+        (name, now),
+    )
 
 
 def _learned_from(db) -> dict:
@@ -422,8 +454,10 @@ def learn_from_feedback(session_id: str, guessed: str, correct: bool, actual: Op
         return
     if correct:
         _reinforce(guessed, answers)
-    elif actual and actual != guessed and actual in _roster:
-        _apply_correction(guessed, actual)
+        return
+    target = _canonical_character(actual)
+    if target and target != guessed:
+        _apply_correction(guessed, target)
 
 
 @router.post("/feedback")
@@ -446,6 +480,11 @@ def submit_feedback(body: FeedbackIn, request: Request):
     if body.actual_character and body.correct:
         raise HTTPException(status_code=422, detail="actual_character only applies to wrong guesses")
 
+    # Store the roster's spelling when the roster knows the name, so a player
+    # typing "batman" corrects Batman. A name it does not know is kept as typed
+    # and counted as a gap, because that is somebody the genie could not guess.
+    canonical = _canonical_character(body.actual_character)
+    actual = canonical or body.actual_character
     answers_json = json.dumps(_session_answers(body.session_id) or {}, sort_keys=True)
 
     with closing(_connect()) as db:
@@ -463,7 +502,7 @@ def submit_feedback(body: FeedbackIn, request: Request):
                     body.session_id,
                     body.guessed_character,
                     int(body.correct),
-                    body.actual_character,
+                    actual,
                     time.time(),
                     answers_json,
                 ),
@@ -477,11 +516,13 @@ def submit_feedback(body: FeedbackIn, request: Request):
             if body.actual_character and row[2] is None:
                 db.execute(
                     "UPDATE feedback SET actual_character = ?, answers = ? WHERE session_id = ?",
-                    (body.actual_character, answers_json, body.session_id),
+                    (actual, answers_json, body.session_id),
                 )
+        if body.actual_character and canonical is None:
+            _record_gap(db, body.actual_character)
         db.commit()
 
-    learn_from_feedback(body.session_id, body.guessed_character, body.correct, body.actual_character)
+    learn_from_feedback(body.session_id, body.guessed_character, body.correct, actual)
     return {"status": "ok"}
 
 
@@ -501,6 +542,7 @@ def feedback_health(request: Request):
         rounds = db.execute(
             "SELECT COUNT(*) FROM learned_corrections WHERE rounds_applied > 0"
         ).fetchone()[0]
+        gaps = db.execute("SELECT COUNT(*) FROM roster_gaps").fetchone()[0]
     return {
         "path": str(DB_PATH),
         "durable": _durable(),
@@ -509,6 +551,29 @@ def feedback_health(request: Request):
         "latest": _iso(last),
         "learned_traits": learned,
         "corrections_applied": rounds,
+        "roster_gaps": gaps,
+    }
+
+
+@router.get("/feedback/gaps")
+def feedback_gaps(request: Request):
+    """Characters players named as their answer that the roster does not have.
+
+    Ordered by how often they were named, which is the order worth adding them
+    in. A name here is not an error report: it is somebody the genie could never
+    have guessed, which makes it a content backlog.
+    """
+    _require_export_token(request)
+    with closing(_connect()) as db:
+        rows = db.execute(
+            "SELECT name, sessions, last_seen FROM roster_gaps "
+            "ORDER BY sessions DESC, last_seen DESC LIMIT 200"
+        ).fetchall()
+    return {
+        "gaps": [
+            {"name": name, "sessions": sessions, "last_seen": _iso(seen)}
+            for name, sessions, seen in rows
+        ]
     }
 
 
