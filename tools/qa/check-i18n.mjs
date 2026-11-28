@@ -537,7 +537,7 @@ for (const page of pages) {
     if (/<[a-z]/i.test(inner)) fail(`${page}: a data-i18n element wraps markup, which translation would erase`);
   }
 
-  const slugHooks = [...html.matchAll(/data-mg-(title|howto|blurb)="([^"]+)"/g)];
+  const slugHooks = [...html.matchAll(/data-mg-(title|howto|desc)="([^"]+)"/g)];
   for (const [, attr, slug] of slugHooks) {
     if (!SLUGS.includes(slug)) fail(`${page}: data-mg-${attr}="${slug}" is not a game slug`);
   }

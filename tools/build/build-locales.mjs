@@ -143,7 +143,16 @@ try {
       await page.goto(`${server.origin}${entry.route}?lang=${lang.code}`);
       await page.evaluate(`(async () => {
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-        for (let i = 0; i < 120 && document.documentElement.getAttribute("data-lang") !== ${JSON.stringify(lang.code)}; i++) await wait(25);
+        const code = ${JSON.stringify(lang.code)};
+        /* The hub's card copy arrives in its own per-language file, so wait for
+           that table as well as the language marker: dumping early would
+           publish the English lines into a translated page. */
+        const ready = () => {
+          if (document.documentElement.getAttribute("data-lang") !== code) return false;
+          if (!document.querySelector("[data-mg-desc]")) return true;
+          return !!((window.MGI18N_DESC || {})[code]);
+        };
+        for (let i = 0; i < 240 && !ready(); i++) await wait(25);
         await wait(250);
         return document.documentElement.getAttribute("data-lang");
       })()`, 12000);

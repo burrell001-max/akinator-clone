@@ -634,9 +634,6 @@
     each(scope, "[data-mg-howto]", function (el) {
       el.textContent = game(el.getAttribute("data-mg-howto"), "howto");
     });
-    each(scope, "[data-mg-blurb]", function (el) {
-      el.textContent = game(el.getAttribute("data-mg-blurb"), "howto");
-    });
     /* The related block asks for the long card copy, which keeps the specifics
        the short hub line drops. English lives on the page itself, so an
        unloaded or missing language leaves that English line in place. */
