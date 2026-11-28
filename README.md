@@ -106,8 +106,14 @@ cookie policies describe.
 `round-*` is wired where a round has one definition. The arcade games each
 define a round differently (a 60-second sprint, a crossword, a Sudoku board),
 so they report `game-opened` only, and their per-game breakdown comes from
-GoatCounter pageviews rather than from events. `MG.track`-style calls can be
-added to a game when its own round boundary is wired.
+GoatCounter pageviews rather than from events. `window.mgTrack()`-style calls
+can be added to a game when its own round boundary is wired.
+
+`/track.js` also loads GoatCounter's counter script, so those 30 arcade pages
+report pageviews where before only the home page did. Total pageviews step up
+from the deploy that shipped this: that is the arcade arriving in `Paths`, not
+home-page traffic changing, and those rows are what make the per-game breakdown
+possible. Compare periods from that date forward.
 
 The two tools never share an event name, so nothing is counted twice, and
 neither is ever handed text from the game. `/track.js` sends nothing from
