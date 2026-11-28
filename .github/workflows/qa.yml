@@ -1,8 +1,8 @@
 name: QA
 
-# Runs the committed harness on every push and pull request. Nothing paid and
-# nothing to install: the static checks are plain Node, and the browser checks
-# use the Chrome that the ubuntu runner image already provides.
+# Runs the committed harness on every push, pull request and Monday morning.
+# Nothing paid and nothing to install: the static checks are plain Node, and the
+# browser checks use the Chrome that the ubuntu runner image already provides.
 #
 # fetch-depth: 0 is deliberate. The sitemap guard derives every <lastmod> from
 # the date the page prints, or from the UTC date of the commit that last
@@ -15,6 +15,14 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    # Monday 06:00 UTC. Nothing in the repository changes between pushes, but
+    # the runner image does: the localized-page guard compares serialised HTML
+    # byte for byte, so a Chrome or font update can make all 187 pages differ at
+    # once. A scheduled run surfaces that on a known morning instead of on an
+    # unrelated release, when the same failure would look like the release's
+    # fault.
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
