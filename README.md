@@ -83,3 +83,58 @@ switched to DNS-only) and are kept out of `sitemap.xml`.
 `_redirects` repeats the same four rules for hosts that honour that file
 (Cloudflare Pages, Netlify). GitHub Pages does not publish underscore-prefixed
 files, so the file is inert there.
+
+## Measurement
+
+Two tools, deliberately split by what each is good at.
+
+**Google Analytics 4** (`G-XV64DRRJGD`, home page) keeps the detailed stream it
+already had: `theme_picker_opened`, `theme_selected`, `game_started`,
+`game_completed` with `questions_asked`, `guess_rating`, `share_click`,
+`language_selected`. Those names and their fixed values are what the privacy and
+cookie policies describe.
+
+**GoatCounter** counts the funnel, with three names and no values, defined in
+`/track.js`:
+
+| Event | Fires when | Pages |
+| --- | --- | --- |
+| `game-opened` | Play is pressed on the home page, or the first press lands inside `main` on an arcade page | home, 30 arcade games |
+| `round-started` | A theme is picked and the first question is requested | home |
+| `round-finished` | The genie makes its guess | home |
+
+`round-*` is wired where a round has one definition. The arcade games each
+define a round differently (a 60-second sprint, a crossword, a Sudoku board),
+so they report `game-opened` only, and their per-game breakdown comes from
+GoatCounter pageviews rather than from events. `MG.track`-style calls can be
+added to a game when its own round boundary is wired.
+
+The two tools never share an event name, so nothing is counted twice, and
+neither is ever handed text from the game. `/track.js` sends nothing from
+`localhost`, `file:` URLs or a headless browser (`navigator.webdriver`), so the
+localized-page build and the QA runs cannot pollute the dashboard.
+
+Reading it: in GoatCounter, events appear as their own paths alongside pageviews,
+and the drop-off between the three is the number worth watching.
+
+### Search Console, by hand
+
+No credentials live in this repository, so these stay manual, once a month and
+after any large content change:
+
+1. **Sitemaps** → submit `https://mindgenieai.xyz/sitemap.xml`, then read the
+   *Discovered URLs* against the 310 the file currently lists. A number below
+   that means URLs are being dropped, not just delayed.
+2. **Pages** → filter *Page indexing* by `Discovered – currently not indexed`.
+   For any `/xx/` cluster with the same count for two months, the translations
+   are the problem, not the crawl budget.
+3. **Pages** → check *Alternate page with proper canonical tag* and *Duplicate,
+   Google chose different canonical*. This is where a `?lang=` view competing
+   with its `/xx/` static copy shows up.
+4. **Page indexing** → *Crawled – currently not indexed* on the editorial pages
+   says thin, so deepen before translating.
+5. **Performance** → group by country and filter to one query family (for
+   example “20 questions”). The countries with impressions but no `/xx/`
+   coverage are the translation backlog, in priority order.
+6. **Experience → Core Web Vitals** → confirm the mobile bucket is still green
+   after any ad change; the CLS budget is enforced locally by `check-cls.mjs`.

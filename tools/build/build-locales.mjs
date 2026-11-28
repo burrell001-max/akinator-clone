@@ -134,7 +134,8 @@ try {
       "*googletagmanager.com*",
       "*googlesyndication.com*",
       "*adservice.google.com*",
-      "*gc.zgo.at*"
+      "*gc.zgo.at*",
+      "*goatcounter.com*"
     ]
   });
   for (const lang of wanted) {

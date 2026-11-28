@@ -228,6 +228,12 @@ pull request, in two jobs:
   generated-content guard for the localized copies, the counterpart of the
   `git diff --exit-code` step on the English pages.
 
+A weekly run is scheduled for Monday 06:00 UTC (`schedule` in the workflow).
+Nothing in the repository changes between pushes, but the runner image does:
+the localized-page guard compares serialised HTML byte for byte, so a Chrome or
+font update can make all 187 pages differ at once. The scheduled run surfaces
+that on a known morning instead of on an unrelated release.
+
 No dependencies are installed, no browser is downloaded and no service is
 called, so the workflow costs nothing beyond the runner minutes.
 

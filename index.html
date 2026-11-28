@@ -144,7 +144,9 @@
          It is async, so it does not block rendering. -->
 
     <!-- Analytics: loaded after window.load so they don't compete with initial
-         render / Core Web Vitals. gtag() calls are buffered on window.dataLayer as usual. -->
+         render / Core Web Vitals. gtag() calls are buffered on window.dataLayer as usual.
+         GoatCounter moved into /track.js, which loads the counter and sends the
+         round funnel events, so there is one loader and one queue for them. -->
     <script>
       gtag('js', new Date());
       gtag('config', 'G-XV64DRRJGD');
@@ -154,12 +156,6 @@
         gaScript.async = true;
         gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-XV64DRRJGD';
         document.head.appendChild(gaScript);
-
-        const goatScript = document.createElement('script');
-        goatScript.async = true;
-        goatScript.setAttribute('data-goatcounter', 'https://kbwill41.goatcounter.com/count');
-        goatScript.src = '//gc.zgo.at/count.js';
-        document.head.appendChild(goatScript);
       });
     </script>
 
@@ -1894,7 +1890,8 @@
         <button class="btn-play" id="bottomStartBtn" data-i18n="playNow">Play now</button>
     </div>
 
-    <script src="/langs.js"></script>
+    <script src="/track.js"></script>
+<script src="/langs.js"></script>
 <script src="/i18n.js"></script>
     <script src="/games/i18n-slugs.js"></script>
     <script src="/games/i18n-data-a.js"></script>
@@ -2162,6 +2159,16 @@
             } catch(e) {}
         }
 
+        /* The GoatCounter funnel names — game-opened, round-started,
+           round-finished — live in /track.js, which keeps its own queue and
+           takes no values. Guarded because a blocked or missing script must
+           never break a round. */
+        function mgEvent(name) {
+            try {
+                if (typeof window.mgTrack === 'function') window.mgTrack(name);
+            } catch(e) {}
+        }
+
         function shareGame(e) {
             e.preventDefault();
             const url  = window.location.href.split('?')[0];
@@ -2216,6 +2223,7 @@
             setDialogue(t('themeTitle'));
             showPanel('theme');
             trackEvent('theme_picker_opened');
+            mgEvent('game-opened');
         }
         document.querySelectorAll('.theme-btn').forEach(btn => btn.addEventListener('click', () => {
             playClickSound();
@@ -2250,6 +2258,7 @@
 
             document.querySelector('.stage').classList.add('playing');
             trackEvent('game_started');
+            mgEvent('round-started');
 
             startBtn.disabled = true;
             startBtn.textContent = t('starting');
@@ -2433,6 +2442,7 @@
             }, 650);
 
             trackEvent('game_completed', { questions_asked: questionCount });
+            mgEvent('round-finished');
         }
 
         const characterIdeaPool = [
