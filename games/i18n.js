@@ -223,6 +223,16 @@
     var vars = { n: Number(el.getAttribute("data-mg-n")) };
     var max = el.getAttribute("data-mg-m");
     if (max !== null) vars.m = Number(max);
+    /* A counted label that also names its category ("All 5 memory games",
+       "More in Memory Games") gets the name in the same call: {cat} as the
+       roster spells it, {catl} in lower case for the languages that write it
+       inside a sentence. German capitalises nouns, so it keeps its capitals
+       there too; every other supported language is lower case mid-sentence. */
+    var catKey = el.getAttribute("data-mg-count-cat");
+    if (catKey) {
+      vars.cat = cat(catKey);
+      vars.catl = current === "de" ? vars.cat : vars.cat.toLowerCase();
+    }
     el.textContent = t(el.getAttribute("data-mg-count"), vars);
   }
 

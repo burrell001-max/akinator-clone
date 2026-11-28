@@ -364,8 +364,8 @@ function relatedBlock(game) {
   return `${RELATED_START}
     <section class="mg-related" aria-labelledby="mg-related-title">
       <div class="section-head">
-        <h2 id="mg-related-title"><span data-i18n="more_in">More in</span> <span data-mg-cat="${home}">${esc(cat.name)}</span></h2>
-        <a class="mg-related-all" href="/games/${cat.slug}/"><span data-mg-count="category_count" data-mg-n="${inCategory(home).length}">All ${inCategory(home).length} ${esc(cat.name.toLowerCase())}</span> &rarr;</a>
+        <h2 id="mg-related-title" data-mg-count="more_in" data-mg-count-cat="${home}">More in ${esc(cat.name)}</h2>
+        <a class="mg-related-all" href="/games/${cat.slug}/"><span data-mg-count="all_in" data-mg-n="${inCategory(home).length}" data-mg-count-cat="${home}">All ${inCategory(home).length} ${esc(cat.name.toLowerCase())}</span> &rarr;</a>
       </div>
       <div class="grid mg-related-grid">
 ${siblings.map((other) => `        <a class="card" href="/games/${other.slug}.html">

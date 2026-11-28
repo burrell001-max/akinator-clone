@@ -482,8 +482,16 @@ for (const page of pages) {
   }
   for (const [, key, attrs] of html.matchAll(/<[^>]*data-mg-count="([^"]+)"([^>]*)>/g)) {
     if (!(key in EN.ui)) fail(`${page}: data-mg-count="${key}" is not an English UI key`);
-    else if (!/\{n\}/.test(EN.ui[key])) fail(`${page}: data-mg-count="${key}" has no {n} placeholder`);
-    else if (/\{m\}/.test(EN.ui[key]) && !/data-mg-m=/.test(attrs)) fail(`${page}: data-mg-count="${key}" needs data-mg-m`);
+    else {
+      /* A count hook needs {n} and a number; a category-name hook needs {cat}
+         or {catl} and data-mg-count-cat. Either way the template and the
+         attributes must agree, or a switch cannot re-render the element. */
+      if (/data-mg-n=/.test(attrs) && !/\{n\}/.test(EN.ui[key])) fail(`${page}: data-mg-count="${key}" has no {n} placeholder`);
+      if (/\{n\}/.test(EN.ui[key]) && !/data-mg-n=/.test(attrs)) fail(`${page}: data-mg-count="${key}" needs data-mg-n`);
+      if (/\{m\}/.test(EN.ui[key]) && !/data-mg-m=/.test(attrs)) fail(`${page}: data-mg-count="${key}" needs data-mg-m`);
+      if (/data-mg-count-cat=/.test(attrs) && !/\{catl?\}/.test(EN.ui[key])) fail(`${page}: data-mg-count-cat on "${key}" needs a {cat} or {catl} placeholder`);
+      if (/\{catl?\}/.test(EN.ui[key]) && !/data-mg-count-cat=/.test(attrs)) fail(`${page}: data-mg-count="${key}" needs data-mg-count-cat`);
+    }
   }
 
   /* Native selects cannot hold markup, so option text has to be a whole
@@ -673,9 +681,9 @@ if (untranslated.size) {
     .map((page) => page.slice(page.indexOf("<!-- mg-related:start"), page.indexOf("<!-- mg-related:end -->")))
     .filter((block) => block.length > 0);
   const unwiredBlocks = relatedBlocks.filter((block) =>
-    !/data-i18n="more_in"/.test(block) ||
-    !/data-mg-cat="/.test(block) ||
-    !/data-mg-count="category_count"/.test(block) ||
+    !/data-mg-count="more_in"/.test(block) ||
+    !/data-mg-count-cat="/.test(block) ||
+    !/data-mg-count="all_in"/.test(block) ||
     !/data-i18n="also_try"/.test(block) ||
     !/data-i18n="hub_link"/.test(block)
   ).length;
