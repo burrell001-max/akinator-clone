@@ -87,7 +87,13 @@ jobs:
         # tests/test_learning_gate.py calls the endpoint function against a
         # temporary database: no server, no network, no browser. A regression
         # here changes how the genie answers, which is why it runs every push.
-        run: python -m unittest discover -s tests -v
+        # The test count is asserted because discovery that finds nothing exits
+        # 0 and would read as a pass; pipefail keeps a failing test from being
+        # swallowed by the tee.
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/learning-gate.log"
+          grep -qE '^Ran [1-9][0-9]* test' "$RUNNER_TEMP/learning-gate.log"
 
   browser:
     name: Game win paths, language contract, 360px sweep and layout stability
