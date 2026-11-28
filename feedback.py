@@ -178,6 +178,10 @@ def _init_db():
             )
             """
         )
+        # One row per corrected pair: sessions_seen is how much agreement there
+        # was when it was last rated, rounds_applied is 0 until the correction
+        # has been adopted and 1 afterwards (an older row may hold a higher
+        # count, which still just means "already applied").
         db.execute(
             """
             CREATE TABLE IF NOT EXISTS learned_corrections (
@@ -311,10 +315,6 @@ def _session_answers(session_id: str) -> Optional[dict]:
     return clean or None
 
 
-def _move_towards(current: float, target: float, step: float) -> float:
-    return round(min(1.0, max(0.0, current + (target - current) * step)), 3)
-
-
 def _store_weights(db, character: str, targets: dict, evidence: int, learned: dict, step: float) -> None:
     profile = (_roster or {}).get(character) or {}
     now = time.time()
@@ -324,6 +324,7 @@ def _store_weights(db, character: str, targets: dict, evidence: int, learned: di
             # The hand-written trait already says this. A learned row would be
             # noise, and the table should stay a list of disagreements.
             continue
+        weight = min(1.0, max(0.0, current + (target - current) * step))
         db.execute(
             "INSERT INTO learned_traits "
             "(character, question_id, weight, evidence_sessions, updated_at) "
@@ -331,24 +332,24 @@ def _store_weights(db, character: str, targets: dict, evidence: int, learned: di
             "ON CONFLICT(character, question_id) DO UPDATE SET "
             "weight = excluded.weight, evidence_sessions = excluded.evidence_sessions, "
             "updated_at = excluded.updated_at",
-            (character, question_id, _move_towards(current, target, step), evidence, now),
+            (character, question_id, round(weight, 3), evidence, now),
         )
 
 
-def _reinforce(character: str, answers: dict) -> str:
+def _reinforce(character: str, answers: dict) -> None:
     with closing(_connect()) as db:
         _store_weights(db, character, answers, 1, _learned_from(db).get(character, {}), REINFORCE_STEP)
         db.commit()
-    return "reinforced"
 
 
-def _apply_correction(guessed: str, actual: str) -> Optional[str]:
-    """Adopt the players' answers for `actual` once enough sessions agree.
+def _apply_correction(guessed: str, actual: str) -> None:
+    """Adopt the players' answers for `actual` once three sessions agree.
 
-    Applied in rounds of CORRECTION_SESSIONS_REQUIRED: at three agreeing
-    sessions the consensus is adopted, and at six, nine and so on it is adopted
-    again from the wider evidence, so a wrong character keeps improving instead
-    of being frozen by its first three critics.
+    Applied once per pair. A fourth or sixth session reporting the same pair is
+    still stored, and still raises `sessions_seen`, but it does not move the
+    traits again: re-applying would let one loud correction keep rewriting a
+    character long after its evidence stopped being new, and a genuine change
+    of mind arrives as a different pair, not as more of the same one.
     """
     with closing(_connect()) as db:
         rows = db.execute(
@@ -373,31 +374,19 @@ def _apply_correction(guessed: str, actual: str) -> Optional[str]:
             "WHERE guessed_character = ? AND actual_character = ?",
             (guessed, actual),
         ).fetchone()
-        applied = row[0] if row else 0
-        due = evidence // CORRECTION_SESSIONS_REQUIRED
+        applied = bool(row and row[0])
 
-        if due <= applied:
-            # Not enough fresh evidence yet: record that the pair was seen, so
-            # /feedback/health can show the count climbing.
-            db.execute(
-                "INSERT INTO learned_corrections "
-                "(guessed_character, actual_character, sessions_seen, rounds_applied, updated_at) "
-                "VALUES (?, ?, ?, ?, ?) "
-                "ON CONFLICT(guessed_character, actual_character) DO UPDATE SET "
-                "sessions_seen = excluded.sessions_seen, updated_at = excluded.updated_at",
-                (guessed, actual, evidence, applied, time.time()),
-            )
-            db.commit()
-            return None
+        if not applied and evidence >= CORRECTION_SESSIONS_REQUIRED:
+            totals, counts = {}, {}
+            for answers in by_session.values():
+                for question_id, weight in answers.items():
+                    totals[question_id] = totals.get(question_id, 0.0) + weight
+                    counts[question_id] = counts.get(question_id, 0) + 1
+            consensus = {q: totals[q] / counts[q] for q in totals}
+            _store_weights(db, actual, consensus, evidence, _learned_from(db).get(actual, {}), CORRECTION_STEP)
+            applied = True
+            log.info("Learned %r from %r on %d agreeing sessions", actual, guessed, evidence)
 
-        totals, counts = {}, {}
-        for answers in by_session.values():
-            for question_id, weight in answers.items():
-                totals[question_id] = totals.get(question_id, 0.0) + weight
-                counts[question_id] = counts.get(question_id, 0) + 1
-        consensus = {q: totals[q] / counts[q] for q in totals}
-
-        _store_weights(db, actual, consensus, evidence, _learned_from(db).get(actual, {}), CORRECTION_STEP)
         db.execute(
             "INSERT INTO learned_corrections "
             "(guessed_character, actual_character, sessions_seen, rounds_applied, updated_at) "
@@ -405,15 +394,12 @@ def _apply_correction(guessed: str, actual: str) -> Optional[str]:
             "ON CONFLICT(guessed_character, actual_character) DO UPDATE SET "
             "sessions_seen = excluded.sessions_seen, rounds_applied = excluded.rounds_applied, "
             "updated_at = excluded.updated_at",
-            (guessed, actual, evidence, due, time.time()),
+            (guessed, actual, evidence, 1 if applied else 0, time.time()),
         )
         db.commit()
 
-    log.info("Learned %r from %r on %d agreeing sessions", actual, guessed, evidence)
-    return "corrected"
 
-
-def learn_from_feedback(session_id: str, guessed: str, correct: bool, actual: Optional[str]):
+def learn_from_feedback(session_id: str, guessed: str, correct: bool, actual: Optional[str]) -> None:
     """Move the engine with what this rating says.
 
     Only the answers the server recorded for the session are used, and only the
@@ -421,27 +407,23 @@ def learn_from_feedback(session_id: str, guessed: str, correct: bool, actual: Op
 
       - correct=True  -> nudge `guessed` towards this session's answers by
         REINFORCE_STEP. One unverified rating cannot rewrite a character.
-      - correct=False with `actual` -> record the pair, and adopt the consensus
-        of the answers once CORRECTION_SESSIONS_REQUIRED distinct sessions agree
-        on the same (guessed -> actual) correction. A character outside the
-        roster is left alone: there is nothing to move, and it is a roster gap
-        rather than a trait error.
-
-    Returns what happened ("reinforced", "corrected" or None) so a test or a log
-    can tell the difference; the endpoint ignores it.
+      - correct=False with `actual` -> adopt the consensus of those answers once
+        CORRECTION_SESSIONS_REQUIRED distinct sessions agree on the same
+        (guessed -> actual) correction. A character outside the roster is left
+        alone: there is nothing to move, and it is a roster gap rather than a
+        trait error.
     """
-    if _roster is None:
-        return None
+    if not _roster:
+        return
     answers = _session_answers(session_id)
     if not answers:
         # The round is gone (server restarted) or was never played here: the row
         # is still worth keeping, but there is no evidence to learn from.
-        return None
+        return
     if correct:
-        return _reinforce(guessed, answers)
-    if not actual or actual == guessed or actual not in _roster:
-        return None
-    return _apply_correction(guessed, actual)
+        _reinforce(guessed, answers)
+    elif actual and actual != guessed and actual in _roster:
+        _apply_correction(guessed, actual)
 
 
 @router.post("/feedback")
@@ -517,7 +499,7 @@ def feedback_health(request: Request):
         ).fetchone()
         learned = db.execute("SELECT COUNT(*) FROM learned_traits").fetchone()[0]
         rounds = db.execute(
-            "SELECT COALESCE(SUM(rounds_applied), 0) FROM learned_corrections"
+            "SELECT COUNT(*) FROM learned_corrections WHERE rounds_applied > 0"
         ).fetchone()[0]
     return {
         "path": str(DB_PATH),
@@ -526,7 +508,7 @@ def feedback_health(request: Request):
         "earliest": _iso(first),
         "latest": _iso(last),
         "learned_traits": learned,
-        "correction_rounds": rounds,
+        "corrections_applied": rounds,
     }
 
 
