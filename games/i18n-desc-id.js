@@ -1,0 +1,35 @@
+/* Long card copy for the generated "More in …" block on game pages. Order
+   follows i18n-slugs.js; see i18n-desc-de.js for the shared note. */
+window.MGI18N_DESC = window.MGI18N_DESC || {};
+window.MGI18N_DESC.id = [
+  "Tebak kode tersembunyi lewat petunjuk tepat dan mendekati. Tiga tingkat kesulitan dan sepuluh tebakan.",
+  "Satu kisi logika bergambar enam kali enam per hari, dibangun dari tanggal. Melacak rentetanmu.",
+  "Geser dan gabungkan ubin angka yang sama di papan 4×4 untuk menggandakannya.",
+  "Sepuluh kata teracak, satu petunjuk untuk masing-masing, dan poin yang harus dibayar untuk petunjuk.",
+  "Simpulkan kata tersembunyi lima huruf dalam enam percobaan lewat umpan balik hijau dan kuning.",
+  "Kotak kata enam kali enam: enam petunjuk, dan setiap jawaban dibaca mendatar dan menurun.",
+  "Papan cepat sembilan kali sembilan dengan Mudah, Sedang, dan Sulit, papan angka untuk ponsel, serta penghitung yang terselesaikan.",
+  "Kisi lengkap: empat tingkat kesulitan, sorotan konflik, permainan papan tombol, dan pengatur waktu.",
+  "Balik kartu dan pasangkan keenam pasang dengan gerakan sesedikit mungkin.",
+  "Empat panel menyala berurutan; ulangi urutannya sementara makin panjang.",
+  "Klik satu set teracak menjadi urutan — angka dari kecil ke besar atau kata dari A sampai Z — melawan waktu.",
+  "Enam puluh detik aritmetika empat operasi, dengan rentetan yang harus dijaga.",
+  "Susun ubin bernomor di papan 3×3 atau 4×4. Setiap acakan bisa diselesaikan.",
+  "Delapan nilai dalam empat notasi — pecahan, desimal, persen, bilangan campuran — diurutkan menaik melawan waktu.",
+  "Empat puluh lima detik, tiga keranjang, satu aturan setiap kali. Kirim setiap angka ke keranjang yang memenuhi aturan.",
+  "Perbaiki baris tujuh angka yang teracak dengan penukaran paling sedikit. Tanpa petunjuk, tanpa acakan ulang.",
+  "Enam peristiwa sejarah per babak. Klik sesuai urutan kejadiannya, tahun disembunyikan sampai kamu menjawab.",
+  "Empat angka, tiga slot operator kosong, dan satu target. Susun persamaannya dari kiri ke kanan.",
+  "Enam puluh detik persamaan dengan satu nilai hilang di tempat berbeda setiap kali.",
+  "Lima barisan angka yang dibangun dari tanggal hari ini. Temukan polanya dan sebutkan suku berikutnya.",
+  "Satu kisi sembilan kali sembilan per hari, dibuat dari tanggal dan diperiksa bersolusi tunggal, dengan rentetan yang harus dijaga.",
+  "Kisi enam kali enam dengan kotak dua kali tiga: lebih pendek dari sudoku penuh, logika sama, kisi baru tiap permainan.",
+  "Empat kali empat, empat angka, kotak dua kali dua. Sudoku yang selesai di bawah satu menit.",
+  "Kotak menyala di kisi empat kali empat lalu padam. Klik kembali sementara tiap babak menambah satu.",
+  "Rentetan angka berkedip lalu hilang. Ketik ulang, dan rentetan berikutnya satu angka lebih panjang.",
+  "Bentuk muncul dalam urutan bernomor lalu menyebar. Klik sesuai urutan yang kamu lihat.",
+  "Sepuluh petunjuk teka-teki silang dengan jumlah huruf dalam dua menit. Bantuan membuka satu huruf dan memotong poin.",
+  "Setiap petunjuk datang dengan huruf jawabannya teracak. Susun sebelum menit habis.",
+  "Lima petunjuk teka-teki silang per hari, sama untuk semua, satu percobaan masing-masing, dan rentetan harian.",
+  "Kotak kata lima kali lima yang sudah selesai tetapi hurufnya diutak-atik. Pakai petunjuk untuk menemukan huruf palsunya."
+];

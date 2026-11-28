@@ -1,0 +1,35 @@
+/* Long card copy for the generated "More in …" block on game pages. Order
+   follows i18n-slugs.js; see i18n-desc-de.js for the shared note. */
+window.MGI18N_DESC = window.MGI18N_DESC || {};
+window.MGI18N_DESC.es = [
+  "Adivina un código oculto con pistas exactas y aproximadas. Tres niveles de dificultad y diez intentos.",
+  "Una rejilla lógica ilustrada de seis por seis al día, generada a partir de la fecha. Lleva tu racha.",
+  "Desliza y combina fichas de números iguales en un tablero de 4×4 para duplicarlas.",
+  "Diez palabras desordenadas, una pista para cada una y puntos que te costará cada pista.",
+  "Deduce la palabra oculta de cinco letras en seis intentos con pistas verdes y ámbar.",
+  "Un cuadrado de palabras de seis por seis: seis pistas, y todas las respuestas se leen en horizontal y en vertical.",
+  "Un tablero rápido de nueve por nueve con Fácil, Medio y Difícil, teclado numérico para móviles y contador de resueltos.",
+  "La cuadrícula completa: cuatro dificultades, resaltado de conflictos, juego con teclado y cronómetro.",
+  "Voltea cartas y empareja las seis parejas con el menor número de movimientos.",
+  "Cuatro teclas se iluminan en secuencia; repítela mientras la serie crece.",
+  "Pon en orden un conjunto desordenado — números de menor a mayor o palabras de la A a la Z — contra el reloj.",
+  "Sesenta segundos de aritmética con las cuatro operaciones y una racha que mantener.",
+  "Coloca las fichas numeradas en un tablero de 3×3 o 4×4. Cada mezcla tiene solución.",
+  "Ocho valores en cuatro notaciones — fracciones, decimales, porcentajes, números mixtos — ordenados de menor a mayor contra el reloj.",
+  "Cuarenta y cinco segundos, tres cajas y una regla cada vez. Envía cada número a la caja que cumple la regla.",
+  "Repara una fila desordenada de siete números con el menor número de intercambios. Sin pistas ni nuevos barajados.",
+  "Seis acontecimientos históricos por ronda. Haz clic en el orden en que ocurrieron, con los años ocultos hasta que respondas.",
+  "Cuatro números, tres huecos de operador y un objetivo. Construye la ecuación de izquierda a derecha.",
+  "Sesenta segundos de ecuaciones con un valor oculto en un lugar distinto cada vez.",
+  "Cinco secuencias numéricas reconstruidas con la fecha de hoy. Halla la regla y da el siguiente término.",
+  "Una cuadrícula de nueve por nueve al día, generada con la fecha y comprobada con solución única, con una racha que mantener.",
+  "Una cuadrícula de seis por seis con cajas de dos por tres: más corta que un sudoku completo, la misma lógica y una cuadrícula nueva en cada partida.",
+  "Cuatro por cuatro, cuatro dígitos, cajas de dos por dos. Un sudoku que terminas en menos de un minuto.",
+  "Los cuadrados se iluminan en una cuadrícula de cuatro por cuatro y se apagan. Vuelve a marcarlos mientras cada ronda añade uno más.",
+  "Una cadena de dígitos aparece y desaparece. Escríbela y la siguiente tendrá un dígito más.",
+  "Las formas aparecen en un orden numerado y luego se dispersan. Haz clic en la secuencia que viste.",
+  "Diez pistas de crucigrama con recuento de letras en dos minutos. Las pistas revelan una letra y cuestan puntos.",
+  "Cada pista trae las letras de su respuesta desordenadas. Ordénalas antes de que acabe el minuto.",
+  "Cinco pistas de crucigrama al día, iguales para todos, con un intento cada una y una racha diaria.",
+  "Un cuadrado de palabras de cinco por cinco ya resuelto con letras manipuladas. Usa las pistas para encontrar las falsas."
+];

@@ -1,0 +1,35 @@
+/* Long card copy for the generated "More in …" block on game pages. Order
+   follows i18n-slugs.js; see i18n-desc-de.js for the shared note. */
+window.MGI18N_DESC = window.MGI18N_DESC || {};
+window.MGI18N_DESC.fr = [
+  "Devinez un code caché grâce aux retours exacts et approximatifs. Trois niveaux de difficulté et dix essais.",
+  "Une grille logique illustrée de six sur six par jour, tirée de la date. Suit votre série.",
+  "Faites glisser et fusionnez les tuiles de même valeur sur un plateau 4×4 pour les doubler.",
+  "Dix mots mélangés, un indice pour chacun et des points qu'un indice vous coûtera.",
+  "Déduisez le mot caché de cinq lettres en six essais grâce aux retours vert et ambre.",
+  "Un carré de mots de six sur six : six indices, et chaque réponse se lit dans les deux sens.",
+  "Une grille rapide de neuf sur neuf avec Facile, Moyen et Difficile, un pavé numérique pour téléphone et un compteur de grilles résolues.",
+  "La grille complète : quatre difficultés, conflits surlignés, jeu au clavier et chronomètre.",
+  "Retournez des cartes et associez les six paires en un minimum de coups.",
+  "Quatre touches s'allument en séquence ; répétez-la à mesure qu'elle s'allonge.",
+  "Classez une série mélangée — nombres croissants ou mots de A à Z — contre le chrono.",
+  "Soixante secondes de calcul sur les quatre opérations, avec une série à protéger.",
+  "Rangez les tuiles numérotées sur un plateau 3×3 ou 4×4. Chaque mélange a une solution.",
+  "Huit valeurs en quatre écritures — fractions, décimaux, pourcentages, nombres mixtes — à classer par ordre croissant contre le chrono.",
+  "Quarante-cinq secondes, trois bacs, une règle à la fois. Envoyez chaque nombre dans le bac qui respecte la règle.",
+  "Réparez une rangée mélangée de sept nombres avec le moins d'échanges possible. Sans indices ni nouveau mélange.",
+  "Six événements historiques par manche. Cliquez-les dans l'ordre chronologique, les années restant cachées jusqu'à votre réponse.",
+  "Quatre nombres, trois emplacements d'opérateur et une cible. Construisez l'équation de gauche à droite.",
+  "Soixante secondes d'équations avec une valeur cachée à un endroit différent chaque fois.",
+  "Cinq suites de nombres reconstruites à partir de la date du jour. Trouvez la règle et donnez le terme suivant.",
+  "Une grille de neuf sur neuf par jour, tirée de la date et vérifiée pour une solution unique, avec une série à tenir.",
+  "Une grille de six sur six avec des blocs de deux sur trois : plus courte qu'un sudoku complet, même logique, grille neuve à chaque partie.",
+  "Quatre sur quatre, quatre chiffres, blocs de deux sur deux. Un sudoku terminé en moins d'une minute.",
+  "Des cases s'allument sur une grille de quatre sur quatre, puis s'éteignent. Recliquez-les à mesure qu'une case s'ajoute.",
+  "Une suite de chiffres s'affiche puis disparaît. Retapez-la et la suivante compte un chiffre de plus.",
+  "Des formes apparaissent dans un ordre numéroté puis se dispersent. Recliquez-les dans l'ordre vu.",
+  "Dix indices de mots croisés avec décompte des lettres en deux minutes. Les aides révèlent une lettre et coûtent des points.",
+  "Chaque indice arrive avec les lettres de sa réponse mélangées. Remettez-les en ordre avant la fin de la minute.",
+  "Cinq indices de mots croisés par jour, les mêmes pour tous, avec un essai chacun et une série quotidienne.",
+  "Un carré de mots de cinq sur cinq terminé mais avec des lettres trafiquées. Servez-vous des indices pour trouver les fausses."
+];

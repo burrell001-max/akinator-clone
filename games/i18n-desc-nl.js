@@ -1,0 +1,35 @@
+/* Long card copy for the generated "More in …" block on game pages. Order
+   follows i18n-slugs.js; see i18n-desc-de.js for the shared note. */
+window.MGI18N_DESC = window.MGI18N_DESC || {};
+window.MGI18N_DESC.nl = [
+  "Raad een verborgen code uit exacte en bijna-goede terugkoppeling. Drie moeilijkheidsgraden en tien pogingen.",
+  "Elke dag een beeldlogica-raster van zes bij zes, uit de datum opgebouwd. Houdt je reeks bij.",
+  "Schuif gelijke getaltegels op een 4×4-bord samen en verdubbel ze.",
+  "Tien door elkaar gehusselde woorden, een aanwijzing bij elk en punten die een aanwijzing je kost.",
+  "Leid het verborgen woord van vijf letters af in zes pogingen met groene en amberkleurige terugkoppeling.",
+  "Een woordvierkant van zes bij zes: zes aanwijzingen, en elk antwoord lees je horizontaal en verticaal.",
+  "Een snel negen-bij-negen-bord met Makkelijk, Gemiddeld en Moeilijk, een cijferblok voor telefoons en een teller van opgeloste puzzels.",
+  "Het volledige raster: vier moeilijkheidsgraden, conflicten gemarkeerd, spelen met het toetsenbord en een timer.",
+  "Draai kaarten om en vind alle zes paren in zo weinig zetten mogelijk.",
+  "Vier vlakken lichten na elkaar op; herhaal de reeks terwijl hij langer wordt.",
+  "Klik een door elkaar gehusselde reeks in de juiste volgorde — getallen van laag naar hoog of woorden van A tot Z — tegen de klok.",
+  "Zestig seconden rekenen met vier bewerkingen, met een reeks die je wilt behouden.",
+  "Leg de genummerde tegels op een 3×3- of 4×4-bord. Elke schudding is oplosbaar.",
+  "Acht waarden in vier notaties — breuken, decimalen, procenten, gemengde getallen — tegen de klok oplopend gesorteerd.",
+  "Vijfenveertig seconden, drie bakken, steeds één regel. Stuur elk getal naar de bak die aan de regel voldoet.",
+  "Herstel een door elkaar gehusselde rij van zeven getallen met zo weinig wissels mogelijk. Geen aanwijzingen, geen nieuwe schudding.",
+  "Zes historische gebeurtenissen per ronde. Klik ze in de volgorde waarin ze gebeurden; de jaartallen blijven verborgen tot je antwoordt.",
+  "Vier getallen, drie lege operatorvakken en een doel. Bouw de som van links naar rechts.",
+  "Zestig seconden sommen waarin telkens ergens anders een waarde ontbreekt.",
+  "Vijf getalreeksen opgebouwd uit de datum van vandaag. Vind de regel en geef de volgende term.",
+  "Elke dag één negen-bij-negen-raster, uit de datum gemaakt en op een unieke oplossing gecontroleerd, met een reeks om te houden.",
+  "Een zes-bij-zes-raster met blokken van twee bij drie: korter dan een volledige sudoku, dezelfde logica, elk spel een nieuw raster.",
+  "Vier bij vier, vier cijfers, blokken van twee bij twee. Een sudoku die je in minder dan een minuut afmaakt.",
+  "Vlakken lichten op in een vier-bij-vier-raster en doven weer. Klik ze terug terwijl elke ronde er één toevoegt.",
+  "Een reeks cijfers flitst voorbij. Typ hem na; de volgende is een cijfer langer.",
+  "Vormen verschijnen in een genummerde volgorde en verspreiden zich. Klik ze in de volgorde die je zag.",
+  "Tien cryptogram-aanwijzingen met letteraantallen in twee minuten. Hints onthullen een letter en kosten punten.",
+  "Bij elke aanwijzing horen de letters van het antwoord door elkaar. Zet ze op tijd in de juiste volgorde.",
+  "Vijf cryptogram-aanwijzingen per dag, dezelfde voor iedereen, met één poging elk en een dagelijkse reeks.",
+  "Een afgemaakt woordvierkant van vijf bij vijf met gemanipuleerde letters. Gebruik de aanwijzingen om de vervalsingen te vinden."
+];

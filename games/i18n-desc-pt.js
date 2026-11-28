@@ -1,0 +1,35 @@
+/* Long card copy for the generated "More in …" block on game pages. Order
+   follows i18n-slugs.js; see i18n-desc-de.js for the shared note. */
+window.MGI18N_DESC = window.MGI18N_DESC || {};
+window.MGI18N_DESC.pt = [
+  "Adivinha um código escondido com pistas exatas e aproximadas. Três níveis de dificuldade e dez tentativas.",
+  "Uma grelha lógica ilustrada de seis por seis por dia, gerada a partir da data. Mantém a tua sequência.",
+  "Desliza e combina peças de números iguais num tabuleiro 4×4 para as duplicar.",
+  "Dez palavras baralhadas, uma pista para cada e pontos que uma pista te custa.",
+  "Deduz a palavra escondida de cinco letras em seis tentativas com pistas verdes e âmbar.",
+  "Um quadrado de palavras de seis por seis: seis pistas, e todas as respostas leem-se na horizontal e na vertical.",
+  "Um tabuleiro rápido de nove por nove com Fácil, Médio e Difícil, teclado numérico para telemóvel e contador de resolvidos.",
+  "A grelha completa: quatro dificuldades, conflitos realçados, jogo por teclado e cronómetro.",
+  "Vira cartas e emparelha os seis pares com o menor número de jogadas.",
+  "Quatro teclas acendem-se em sequência; repete-a à medida que cresce.",
+  "Ordena um conjunto baralhado — números do menor para o maior ou palavras de A a Z — contra o relógio.",
+  "Sessenta segundos de aritmética nas quatro operações, com uma sequência para proteger.",
+  "Organiza as peças numeradas num tabuleiro 3×3 ou 4×4. Cada baralhamento tem solução.",
+  "Oito valores em quatro notações — frações, decimais, percentagens, números mistos — ordenados de forma crescente contra o relógio.",
+  "Quarenta e cinco segundos, três caixas e uma regra de cada vez. Envia cada número para a caixa que cumpre a regra.",
+  "Repara uma fila baralhada de sete números com o menor número de trocas. Sem pistas nem novos baralhamentos.",
+  "Seis acontecimentos históricos por ronda. Clica-os pela ordem em que aconteceram, com os anos escondidos até responderes.",
+  "Quatro números, três espaços de operador e um objetivo. Constrói a equação da esquerda para a direita.",
+  "Sessenta segundos de equações com um valor escondido num sítio diferente de cada vez.",
+  "Cinco sequências numéricas reconstruídas a partir da data de hoje. Descobre a regra e dá o termo seguinte.",
+  "Uma grelha de nove por nove por dia, gerada pela data e verificada com solução única, com uma sequência para manter.",
+  "Uma grelha de seis por seis com caixas de dois por três: mais curta do que um sudoku completo, a mesma lógica e uma grelha nova em cada partida.",
+  "Quatro por quatro, quatro dígitos, caixas de dois por dois. Um sudoku que terminas em menos de um minuto.",
+  "Os quadrados acendem-se numa grelha de quatro por quatro e apagam-se. Clica-os de volta à medida que cada ronda acrescenta mais um.",
+  "Uma cadeia de dígitos aparece e desaparece. Escreve-a e a seguinte terá mais um dígito.",
+  "As formas aparecem numa ordem numerada e depois espalham-se. Clica-as pela sequência que viste.",
+  "Dez pistas de palavras cruzadas com contagem de letras em dois minutos. As ajudas revelam uma letra e custam pontos.",
+  "Cada pista traz as letras da resposta baralhadas. Reordena-as antes de o minuto acabar.",
+  "Cinco pistas de palavras cruzadas por dia, iguais para todos, com uma tentativa cada e uma sequência diária.",
+  "Um quadrado de palavras de cinco por cinco já resolvido mas com letras alteradas. Usa as pistas para encontrar as falsas."
+];

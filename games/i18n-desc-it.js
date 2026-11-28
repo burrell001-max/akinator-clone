@@ -1,0 +1,35 @@
+/* Long card copy for the generated "More in …" block on game pages. Order
+   follows i18n-slugs.js; see i18n-desc-de.js for the shared note. */
+window.MGI18N_DESC = window.MGI18N_DESC || {};
+window.MGI18N_DESC.it = [
+  "Indovina un codice nascosto con risposte esatte e vicine. Tre livelli di difficoltà e dieci tentativi.",
+  "Una griglia logica illustrata sei per sei al giorno, generata dalla data. Tiene la tua serie.",
+  "Fai scorrere e unisci tessere con numeri uguali su una scacchiera 4×4 per raddoppiarle.",
+  "Dieci parole mescolate, un indizio per ciascuna e punti che un indizio ti costa.",
+  "Deduci la parola nascosta di cinque lettere in sei tentativi con risposte verdi e ambra.",
+  "Un quadrato di parole sei per sei: sei indizi e ogni risposta si legge in orizzontale e in verticale.",
+  "Una griglia veloce nove per nove con Facile, Medio e Difficile, tastierino per il telefono e contatore dei risolti.",
+  "La griglia completa: quattro difficoltà, conflitti evidenziati, gioco da tastiera e cronometro.",
+  "Gira le carte e abbina tutte e sei le coppie con il minor numero di mosse.",
+  "Quattro tasti si accendono in sequenza: ripetila mentre la serie cresce.",
+  "Metti in ordine una serie mescolata — numeri dal più piccolo o parole dalla A alla Z — contro il tempo.",
+  "Sessanta secondi di aritmetica sulle quattro operazioni, con una serie da difendere.",
+  "Disponi le tessere numerate su una scacchiera 3×3 o 4×4. Ogni mescolamento ha soluzione.",
+  "Otto valori in quattro notazioni — frazioni, decimali, percentuali, numeri misti — da ordinare in modo crescente contro il tempo.",
+  "Quarantacinque secondi, tre contenitori, una regola per volta. Manda ogni numero nel contenitore che rispetta la regola.",
+  "Ripara una fila mescolata di sette numeri con il minor numero di scambi. Niente indizi, niente rimescolamenti.",
+  "Sei eventi storici a round. Cliccali nell'ordine in cui sono accaduti, con gli anni nascosti fino alla risposta.",
+  "Quattro numeri, tre spazi per gli operatori e un obiettivo. Costruisci l'equazione da sinistra a destra.",
+  "Sessanta secondi di equazioni con un valore nascosto ogni volta in un punto diverso.",
+  "Cinque sequenze numeriche ricostruite dalla data di oggi. Trova la regola e indica il termine successivo.",
+  "Una griglia nove per nove al giorno, generata dalla data e verificata con soluzione unica, con una serie da mantenere.",
+  "Una griglia sei per sei con riquadri due per tre: più corta di un sudoku completo, stessa logica, griglia nuova a ogni partita.",
+  "Quattro per quattro, quattro cifre, riquadri due per due. Un sudoku che finisci in meno di un minuto.",
+  "Le caselle si illuminano su una griglia quattro per quattro, poi si spengono. Ricliccale mentre ogni round ne aggiunge una.",
+  "Una sequenza di cifre appare e svanisce. Riscrivila e la successiva avrà una cifra in più.",
+  "Le forme compaiono in un ordine numerato e poi si disperdono. Cliccale nella sequenza che hai visto.",
+  "Dieci indizi di parole crociate con conteggio delle lettere in due minuti. Gli aiuti rivelano una lettera e costano punti.",
+  "Ogni indizio arriva con le lettere della risposta mescolate. Riordinale prima che scada il minuto.",
+  "Cinque indizi di parole crociate al giorno, uguali per tutti, con un solo tentativo e una serie giornaliera.",
+  "Un quadrato di parole cinque per cinque già risolto con lettere manomesse. Usa gli indizi per trovare le false."
+];

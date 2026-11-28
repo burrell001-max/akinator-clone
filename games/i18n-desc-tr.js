@@ -1,0 +1,35 @@
+/* Long card copy for the generated "More in …" block on game pages. Order
+   follows i18n-slugs.js; see i18n-desc-de.js for the shared note. */
+window.MGI18N_DESC = window.MGI18N_DESC || {};
+window.MGI18N_DESC.tr = [
+  "Gizli şifreyi tam ve yakın geri bildirimlerle bul. Üç zorluk seviyesi ve on tahmin.",
+  "Her gün tarihten üretilen altıya altı bir resim mantık ızgarası. Serini takip eder.",
+  "Aynı sayıdaki taşları 4×4 tahtada kaydırıp birleştirerek ikiye katla.",
+  "On karışık kelime, her biri için bir ipucu ve ipucunun sana kaybettireceği puanlar.",
+  "Gizli beş harfli kelimeyi yeşil ve amber geri bildirimlerle altı denemede çöz.",
+  "Altıya altı bir kelime karesi: altı ipucu ve her cevap hem soldan sağa hem yukarıdan aşağıya okunur.",
+  "Kolay, Orta ve Zor seviyeli hızlı bir dokuzu dokuz tahta, telefon için tuş takımı ve çözülen sayacı.",
+  "Tam ızgara: dört zorluk, çakışma vurgusu, klavyeyle oynama ve süre ölçer.",
+  "Kartları çevir ve altı çiftin hepsini olabildiğince az hamlede eşleştir.",
+  "Dört düğme sırayla yanar; büyüyen diziyi tekrar et.",
+  "Karışık bir diziyi sıraya diz — sayılar küçükten büyüğe ya da kelimeler A'dan Z'ye — süreye karşı.",
+  "Dört işlemle altmış saniye aritmetik ve korunacak bir seri.",
+  "Numaralı taşları 3×3 veya 4×4 tahtada diz. Her karıştırma çözülebilir.",
+  "Dört gösterimde sekiz değer — kesirler, ondalık, yüzde, bileşik sayılar — süreye karşı küçükten büyüğe.",
+  "Kırk beş saniye, üç kutu, her seferinde tek kural. Her sayıyı kurala uyan kutuya gönder.",
+  "Karışık yedi sayıdan oluşan satırı en az takasla onar. İpucu yok, yeniden karıştırma yok.",
+  "Her turda altı tarihî olay. Oldukları sırayla tıkla; yıllar cevap verene kadar gizli.",
+  "Dört sayı, üç boş işlem yuvası ve bir hedef. Denklemi soldan sağa kur.",
+  "Altmış saniye boyunca her seferinde başka bir yerde bir değeri eksik denklemler.",
+  "Bugünün tarihinden kurulan beş sayı dizisi. Kuralı bul ve sıradaki terimi ver.",
+  "Her gün tarihten üretilen ve tek çözümü doğrulanan bir dokuzu dokuz ızgara, korunacak bir seriyle.",
+  "İkiye üç kutulu altıya altı bir ızgara: tam sudokudan kısa, aynı mantık, her oyunda yeni ızgara.",
+  "Dörde dört, dört rakam, ikiye iki kutular. Bir dakikadan kısa sürede bitirdiğin bir sudoku.",
+  "Kareler dörde dört ızgarada yanar ve söner. Her tur bir tane daha eklerken onları geri tıkla.",
+  "Bir rakam dizisi yanıp kaybolur. Aynen yaz; sıradaki dizi bir rakam daha uzun.",
+  "Şekiller numaralı bir sırayla görünür ve dağılır. Gördüğün sırayla tıkla.",
+  "İki dakikada harf sayılarıyla on bulmaca ipucu. İpuçları bir harf açar ve puan kaybettirir.",
+  "Her ipucu cevabının karışık harfleriyle gelir. Dakika dolmadan onları düzenle.",
+  "Her gün herkese aynı beş bulmaca ipucu, her birine tek deneme ve günlük seri.",
+  "Harfleri değiştirilmiş, bitmiş beşe beş bir kelime karesi. İpuçlarıyla sahteleri bul."
+];

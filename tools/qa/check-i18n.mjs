@@ -16,6 +16,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { ROOT } from "./lib.mjs";
+import { GAMES } from "../content/games-data.mjs";
 
 const STRICT_UI = process.argv.includes("--strict-ui");
 const problems = [];
@@ -51,6 +52,18 @@ for (const code of CODES) {
     fail(`missing ${file}`);
   }
 }
+/* Long card copy for the "More in …" block: one file per language, also loaded
+   on demand. English is the page's own HTML, so it has no file. */
+for (const code of CODES) {
+  if (code === "en") continue;
+  const file = `games/i18n-desc-${code}.js`;
+  try {
+    await load(file);
+  } catch {
+    fail(`missing ${file}`);
+  }
+}
+const DESC = sandbox.MGI18N_DESC || {};
 
 const SLUGS = sandbox.MGI18N_SLUGS || [];
 const CATS = sandbox.MGI18N_CAT_ORDER || [];
@@ -299,6 +312,22 @@ for (const code of CODES) {
     else if (code !== "en" && value === (TITLES.en || [])[index] && !sameAsEnglish(value)) fail(`${code}: title for ${SLUGS[index]} is still English`);
     else if (NON_LATIN.includes(code) && latinWords(value).length) fail(`${code}: title for ${SLUGS[index]} leaks English (${latinWords(value)[0]})`);
   });
+
+  /* The related block's card copy, which carries the specifics the short hub
+     line drops. Every language must translate all of it: a line left at the
+     English wording would show the other 17 languages a different sentence. */
+  const blurbOf = new Map(GAMES.map((game) => [game.slug, game.blurb]));
+  if (code !== "en") {
+    const lines = DESC[code] || [];
+    if (lines.length !== SLUGS.length) fail(`${code}: ${lines.length} related-block card lines, expected ${SLUGS.length}`);
+    lines.forEach((value, index) => {
+      const slug = SLUGS[index];
+      if (!text(value).trim()) fail(`${code}: empty related-block line for ${slug}`);
+      else if (text(value) === text(blurbOf.get(slug))) fail(`${code}: related-block line for ${slug} is still the English blurb`);
+      else if (NON_LATIN.includes(code) && latinWords(value).length) fail(`${code}: related-block line for ${slug} leaks English (${latinWords(value)[0]})`);
+      else if (unbalanced(value)) fail(`${code}: related-block line for ${slug} has unbalanced brackets`);
+    });
+  }
 
   const howto = HOWTO[code] || [];
   if (howto.length !== SLUGS.length) fail(`${code}: ${howto.length} instructions, expected ${SLUGS.length}`);
@@ -688,26 +717,15 @@ if (untranslated.size) {
     !/data-i18n="hub_link"/.test(block)
   ).length;
   if (unwiredBlocks) fail(`${unwiredBlocks} generated "More in …" block(s) are not wired to the dictionaries`);
-  /* Each sibling card repeats the one-line description the localized hub cards
-     show, so every card needs the hook and every language needs the line. */
+  /* Each sibling card shows the game's long line, so every card needs the hook
+     and the slug it names has to be a real game. */
   const bareCards = relatedBlocks
     .flatMap((block) => block.match(/<a class="card"[\s\S]*?<\/a>/g) || [])
-    .filter((card) => !/data-mg-blurb="[^"]+"/.test(card)).length;
-  if (bareCards) fail(`${bareCards} sibling card(s) in generated "More in …" blocks carry an untranslated blurb`);
-  const blurbSlugs = [...new Set(relatedBlocks
-    .flatMap((block) => [...block.matchAll(/data-mg-blurb="([^"]+)"/g)].map((entry) => entry[1])))];
-  const missingBlurbs = [];
-  for (const code of CODES) {
-    const table = HOWTO[code] || [];
-    for (const slug of blurbSlugs) {
-      const index = SLUGS.indexOf(slug);
-      const value = index === -1 ? "" : table[index];
-      if (!value || !String(value).trim()) missingBlurbs.push(`${code}:${slug}`);
-    }
-  }
-  if (missingBlurbs.length) {
-    fail(`${missingBlurbs.length} sibling blurb(s) have no line in the blurb table (${missingBlurbs.slice(0, 4).join(", ")}…)`);
-  }
+    .filter((card) => !/data-mg-desc="[^"]+"/.test(card)).length;
+  if (bareCards) fail(`${bareCards} sibling card(s) in generated "More in …" blocks carry an untranslated line`);
+  const unknownCards = [...new Set(relatedBlocks
+    .flatMap((block) => [...block.matchAll(/data-mg-desc="([^"]+)"/g)].map((entry) => entry[1])))].filter((slug) => !SLUGS.includes(slug));
+  if (unknownCards.length) fail(`sibling card(s) name unknown game(s): ${unknownCards.join(", ")}`);
   const tagChips = html.flatMap((page) => page.match(/<span class="tag"[^>]*>/g) || []);
   const unwiredTags = tagChips.filter((chip) => !/data-(mg-text|i18n)="/.test(chip)).length;
   if (unwiredTags) fail(`${unwiredTags} tag chip(s) on game and category cards carry no translation hook`);

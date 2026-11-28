@@ -172,6 +172,34 @@
     return english[index] !== undefined ? english[index] : slug;
   }
 
+  /* Long card copy for the generated "More in …" block, one file per language
+     (games/i18n-desc-<code>.js), loaded on the pages that show the block. */
+  function desc(slug) {
+    var index = SLUGS.indexOf(slug);
+    var lists = window.MGI18N_DESC || {};
+    var list = lists[current] || lists.en;
+    if (index === -1 || !list) return "";
+    var value = list[index];
+    return value === undefined || value === "" ? "" : value;
+  }
+
+  var descFileState = {};
+  function loadDesc(code) {
+    if (!code || code === "en" || descFileState[code]) return;
+    if (!document.querySelector("[data-mg-desc]")) return;
+    descFileState[code] = "loading";
+    var script = document.createElement("script");
+    script.src = "/games/i18n-desc-" + code + ".js?v=1";
+    script.async = true;
+    script.onload = function () {
+      descFileState[code] = "ready";
+      apply(document);
+    };
+    /* A language without a file keeps the compiled English line. */
+    script.onerror = function () { descFileState[code] = "failed"; };
+    document.head.appendChild(script);
+  }
+
   function cat(key) {
     var index = CAT_ORDER.indexOf(key);
     if (index === -1) return key;
@@ -572,6 +600,7 @@
   /* ── Page rendering ── */
   function apply(root) {
     var scope = root || document;
+    loadDesc(current);
     var meta = langMeta(current) || { name: "English" };
     var html = document.documentElement;
     html.lang = current;
@@ -606,13 +635,14 @@
       el.textContent = game(el.getAttribute("data-mg-howto"), "howto");
     });
     each(scope, "[data-mg-blurb]", function (el) {
-      /* Sibling cards keep their hand-written English line in data-mg-blurb-en,
-         the same way data-en protects a label; hub cards have none, so the
-         dictionary supplies the English wording there too. */
-      var en = el.getAttribute("data-mg-blurb-en");
-      el.textContent = current === "en" && en !== null
-        ? en
-        : game(el.getAttribute("data-mg-blurb"), "howto");
+      el.textContent = game(el.getAttribute("data-mg-blurb"), "howto");
+    });
+    /* The related block asks for the long card copy, which keeps the specifics
+       the short hub line drops. English lives on the page itself, so an
+       unloaded or missing language leaves that English line in place. */
+    each(scope, "[data-mg-desc]", function (el) {
+      var text = desc(el.getAttribute("data-mg-desc"));
+      if (text) el.textContent = text;
     });
     each(scope, "[data-mg-standfirst]", function (el) {
       if (!el.hasAttribute("data-en")) el.setAttribute("data-en", el.textContent);
@@ -775,6 +805,7 @@
     get lang() { return current; },
     t: t,
     game: game,
+    desc: desc,
     cat: cat,
     hub: hub,
     prose: prose,

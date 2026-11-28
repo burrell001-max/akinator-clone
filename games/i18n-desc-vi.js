@@ -1,0 +1,35 @@
+/* Long card copy for the generated "More in …" block on game pages. Order
+   follows i18n-slugs.js; see i18n-desc-de.js for the shared note. */
+window.MGI18N_DESC = window.MGI18N_DESC || {};
+window.MGI18N_DESC.vi = [
+  "Đoán mã ẩn nhờ gợi ý chính xác và gần đúng. Ba mức độ khó và mười lượt đoán.",
+  "Mỗi ngày một lưới logic hình ảnh sáu nhân sáu, dựng từ ngày. Theo dõi chuỗi ngày của bạn.",
+  "Trượt và gộp các ô số giống nhau trên bàn 4×4 để nhân đôi chúng.",
+  "Mười từ đã xáo, mỗi từ một gợi ý, và điểm mà một gợi ý sẽ lấy của bạn.",
+  "Suy ra từ ẩn năm chữ cái trong sáu lượt nhờ phản hồi xanh lá và hổ phách.",
+  "Một ô chữ vuông sáu nhân sáu: sáu gợi ý, và mọi đáp án đọc được cả ngang lẫn dọc.",
+  "Bàn chín nhân chín nhanh với Dễ, Trung bình và Khó, bàn phím số cho điện thoại và bộ đếm số ván đã giải.",
+  "Lưới đầy đủ: bốn mức độ khó, tô sáng xung đột, chơi bằng bàn phím và đồng hồ.",
+  "Lật thẻ và ghép đủ sáu cặp với ít nước đi nhất.",
+  "Bốn ô sáng lên theo thứ tự; lặp lại chuỗi khi nó dài dần.",
+  "Bấm xếp một tập đã xáo theo thứ tự — số từ nhỏ đến lớn hoặc từ theo A đến Z — đua với đồng hồ.",
+  "Sáu mươi giây tính nhẩm bốn phép tính, với chuỗi đúng cần giữ.",
+  "Xếp các ô đánh số trên bàn 3×3 hoặc 4×4. Mọi lần xáo đều có lời giải.",
+  "Tám giá trị ở bốn cách viết — phân số, số thập phân, phần trăm, hỗn số — xếp tăng dần đua với đồng hồ.",
+  "Bốn mươi lăm giây, ba giỏ, mỗi lần một quy tắc. Đưa từng số vào giỏ thỏa quy tắc.",
+  "Sửa một hàng bảy số đã xáo bằng ít lần đổi nhất. Không gợi ý, không xáo lại.",
+  "Sáu sự kiện lịch sử mỗi vòng. Bấm theo thứ tự xảy ra, năm tháng ẩn đến khi bạn trả lời.",
+  "Bốn số, ba ô trống cho phép tính và một mục tiêu. Dựng phương trình từ trái sang phải.",
+  "Sáu mươi giây phương trình với một giá trị bị ẩn ở chỗ khác nhau mỗi lần.",
+  "Năm dãy số dựng từ ngày hôm nay. Tìm quy luật và nêu số hạng tiếp theo.",
+  "Mỗi ngày một lưới chín nhân chín, dựng từ ngày và kiểm tra lời giải duy nhất, cùng chuỗi ngày cần giữ.",
+  "Lưới sáu nhân sáu với ô hai nhân ba: ngắn hơn sudoku đầy đủ, cùng logic, lưới mới mỗi ván.",
+  "Bốn nhân bốn, bốn chữ số, ô hai nhân hai. Sudoku giải xong dưới một phút.",
+  "Các ô sáng lên trên lưới bốn nhân bốn rồi tắt. Bấm lại khi mỗi vòng thêm một ô.",
+  "Một chuỗi chữ số lóe lên rồi biến mất. Gõ lại, chuỗi sau dài thêm một chữ số.",
+  "Các hình hiện theo thứ tự đánh số rồi tản ra. Bấm lại theo trình tự bạn đã thấy.",
+  "Mười gợi ý ô chữ kèm số chữ cái trong hai phút. Gợi ý mở một chữ và mất điểm.",
+  "Mỗi gợi ý đi kèm các chữ cái của đáp án đã xáo. Sắp lại trước khi hết phút.",
+  "Năm gợi ý ô chữ mỗi ngày, giống nhau cho mọi người, mỗi câu một lượt và chuỗi ngày.",
+  "Một ô chữ vuông năm nhân năm đã hoàn chỉnh nhưng bị đổi chữ. Dùng gợi ý để tìm chữ giả."
+];

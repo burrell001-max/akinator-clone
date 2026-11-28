@@ -1,0 +1,35 @@
+/* Long card copy for the generated "More in …" block on game pages. Order
+   follows i18n-slugs.js; see i18n-desc-de.js for the shared note. */
+window.MGI18N_DESC = window.MGI18N_DESC || {};
+window.MGI18N_DESC.pl = [
+  "Odkryj ukryty kod, korzystając z dokładnych i przybliżonych podpowiedzi. Trzy poziomy trudności i dziesięć prób.",
+  "Codziennie jedna siatka logiczna z obrazkiem sześć na sześć, budowana z daty. Liczy twoją serię.",
+  "Przesuwaj i łącz kafle z tymi samymi liczbami na planszy 4×4, aby je podwoić.",
+  "Dziesięć pomieszanych słów, podpowiedź do każdego i punkty, które kosztuje podpowiedź.",
+  "Odkryj ukryte pięcioliterowe słowo w sześciu próbach, korzystając z zielonych i bursztynowych podpowiedzi.",
+  "Kwadrat słowny sześć na sześć: sześć podpowiedzi, a każde hasło czyta się w poziomie i w pionie.",
+  "Szybka plansza dziewięć na dziewięć z poziomami Łatwy, Średni i Trudny, klawiaturą dla telefonów i licznikiem rozwiązanych.",
+  "Pełna siatka: cztery poziomy trudności, podświetlanie konfliktów, gra z klawiatury i stoper.",
+  "Odkrywaj karty i dopasuj wszystkie sześć par w jak najmniejszej liczbie ruchów.",
+  "Cztery pola zapalają się po kolei; powtórz sekwencję, która rośnie z każdą rundą.",
+  "Ustaw pomieszany zestaw w kolejności — liczby od najmniejszej lub słowa od A do Z — na czas.",
+  "Sześćdziesiąt sekund arytmetyki na czterech działaniach, z serią do utrzymania.",
+  "Ułóż numerowane kafle na planszy 3×3 lub 4×4. Każde pomieszanie da się rozwiązać.",
+  "Osiem wartości w czterech zapisach — ułamki, liczby dziesiętne, procenty, liczby mieszane — ustawionych rosnąco na czas.",
+  "Czterdzieści pięć sekund, trzy kosze, jedna zasada naraz. Wrzuć każdą liczbę do kosza zgodnego z zasadą.",
+  "Napraw pomieszany rząd siedmiu liczb najmniejszą liczbą zamian. Bez podpowiedzi i bez tasowania.",
+  "Sześć wydarzeń historycznych na rundę. Klikaj je w kolejności, w jakiej się stały; lata pozostają ukryte do odpowiedzi.",
+  "Cztery liczby, trzy puste miejsca na działania i cel. Zbuduj równanie od lewej do prawej.",
+  "Sześćdziesiąt sekund równań z brakującą wartością za każdym razem w innym miejscu.",
+  "Pięć ciągów liczb odtworzonych z dzisiejszej daty. Znajdź regułę i podaj następny wyraz.",
+  "Codziennie jedna siatka dziewięć na dziewięć, tworzona z daty i sprawdzana pod kątem jednego rozwiązania, z serią do utrzymania.",
+  "Siatka sześć na sześć z blokami dwa na trzy: krótsza niż pełne sudoku, ta sama logika, nowa siatka w każdej grze.",
+  "Cztery na cztery, cztery cyfry, bloki dwa na dwa. Sudoku, które skończysz w mniej niż minutę.",
+  "Kwadraty zapalają się na siatce cztery na cztery i gasną. Klikaj je ponownie, gdy każda runda dodaje jeden.",
+  "Ciąg cyfr pojawia się i znika. Wpisz go, a następny będzie o jedną cyfrę dłuższy.",
+  "Figury pojawiają się w numerowanej kolejności, a potem się rozsypują. Klikaj je w zapamiętanej kolejności.",
+  "Dziesięć podpowiedzi krzyżówkowych z liczbą liter w dwie minuty. Wskazówki odsłaniają literę i kosztują punkty.",
+  "Do każdej podpowiedzi dołączone są pomieszane litery odpowiedzi. Ułóż je przed końcem minuty.",
+  "Pięć podpowiedzi krzyżówkowych dziennie, tych samych dla wszystkich, z jedną próbą i dzienną serią.",
+  "Gotowy kwadrat słowny pięć na pięć z podmienionymi literami. Znajdź fałszywe litery dzięki podpowiedziom."
+];

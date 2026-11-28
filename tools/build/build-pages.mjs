@@ -371,7 +371,7 @@ function relatedBlock(game) {
 ${siblings.map((other) => `        <a class="card" href="/games/${other.slug}.html">
           <span class="cat-card-glyph" aria-hidden="true">${other.glyph}</span>
           <h3 data-mg-title="${other.slug}">${esc(other.name)}</h3>
-          <p data-mg-blurb="${other.slug}" data-mg-blurb-en="${esc(other.blurb)}">${esc(other.blurb)}</p>
+          <p data-mg-desc="${other.slug}">${esc(other.blurb)}</p>
           <span class="tag" data-mg-text="${DIFFICULTY_KEY[other.difficulty] || "medium"}">${esc(other.difficulty)}</span>
         </a>`).join("\n")}
       </div>
