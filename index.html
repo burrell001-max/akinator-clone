@@ -266,6 +266,7 @@
             padding: 6px 14px;
             border-radius: 20px;
             font-size: 0.8rem;
+            min-height: 36px; /* same box in the fallback font and in Fredoka */
             color: var(--smoke);
             cursor: pointer;
             font-family: inherit;
@@ -1079,7 +1080,16 @@
 
         .logo-area { margin:10px 0 0; }
         .logo-area h1.h1-wrap { margin:0; font:inherit; text-align:center; }
-        .logo-area .h1-sub { display:block; font-family:'Fredoka',sans-serif; font-weight:600; font-size:clamp(1rem,3.2vw,1.35rem); letter-spacing:.3px; color:#17384c; margin-top:6px; text-wrap:balance; }
+        .logo-area .h1-sub { display:block; font-family:'Fredoka',sans-serif; font-weight:600; font-size:clamp(1rem,3.2vw,1.35rem); letter-spacing:.3px; color:#17384c; margin-top:6px; text-wrap:balance; line-height:1.25; }
+        /* Layout stability: Fredoka arrives after first paint and is narrower than
+           the fallback, so this line used to fit on one row once it landed and on
+           two before, lifting everything below it by 16px mid-load. The explicit
+           line-height makes one row the same height in either font; the reserved
+           two-row slot below 400px (where the wrap can flip) keeps the swap from
+           collapsing it. The text is centred in the slot, so it reads as spacing. */
+        @media (max-width:400px){
+            .logo-area .h1-sub { display:flex; align-items:center; justify-content:center; min-height:2.5em; }
+        }
         .logo-area .wordmark { display:block; font-family:'Fredoka',sans-serif; font-weight:700; letter-spacing:1px; line-height:1;
             font-size:clamp(3rem,10vw,5rem); color:transparent;
             background:linear-gradient(180deg,#ffe27a 0%,#ffb21c 55%,#e07b00 100%); -webkit-background-clip:text; background-clip:text;
@@ -1129,10 +1139,10 @@
             font-size:1.25rem; font-weight:600; letter-spacing:1px; text-transform:none; box-shadow:0 5px 0 #164a92, 0 10px 20px rgba(23,56,76,.22); }
         .btn-play:hover { transform:translateY(-2px); box-shadow:0 7px 0 #164a92, 0 12px 22px rgba(23,56,76,.25); }
         .btn-play:active { transform:translateY(3px); box-shadow:0 2px 0 #164a92; }
-        #startBtn.btn-play { background:transparent; box-shadow:none; width:auto; margin:0 auto; border-radius:0; padding:8px 56px; font-size:3rem; letter-spacing:8px; font-weight:700;
+        #startBtn.btn-play { background:transparent; box-shadow:none; width:auto; margin:0 auto; border-radius:0; padding:8px 56px; font-size:3rem; letter-spacing:8px; font-weight:700; line-height:1.15; min-height:78px;
             color:#fff; text-shadow:0 3px 8px rgba(23,56,76,.45); border-top:2px solid rgba(255,255,255,.85); border-bottom:2px solid rgba(255,255,255,.85); }
         #startBtn.btn-play:hover { transform:scale(1.05); }
-        .btn-play-sub { text-transform:none; letter-spacing:.3px; font-size:.9rem; color:#17384c; }
+        .btn-play-sub { text-transform:none; letter-spacing:.3px; font-size:.9rem; color:#17384c; line-height:1.5; }
         .btn-secondary { background:#fff; color:#17384c; border:2px solid #b8cdf0; border-radius:999px; }
         .btn-secondary:hover { background:#eef4ff; border-color:#4a8df0; }
         .options-grid { gap:12px; max-width:420px; margin:0 auto; }
@@ -1176,7 +1186,7 @@
         @media (max-width:420px){ .theme-grid { grid-template-columns:1fr; } }
             .top-bar { justify-content:space-between; }
         .lang { position:relative; z-index:35; }
-        .lang-btn { background:rgba(255,255,255,.75); border:1px solid #fff; border-radius:999px; padding:7px 16px; font-family:'Fredoka',sans-serif; font-size:.95rem; font-weight:500; color:#17384c; cursor:pointer; }
+        .lang-btn { background:rgba(255,255,255,.75); border:1px solid #fff; border-radius:999px; padding:7px 16px; font-family:'Fredoka',sans-serif; font-size:.95rem; font-weight:500; color:#17384c; cursor:pointer; min-height:36px; }
         .lang-btn:hover { background:#fff; }
         .lang-menu { position:absolute; top:calc(100% + 6px); left:0; min-width:190px; max-height:70vh; overflow-y:auto; list-style:none; background:#d2dde9; border:2px solid #fff; border-radius:10px; padding:6px; box-shadow:0 10px 30px rgba(23,56,76,.25); }
         .lang-menu[hidden] { display:none; }

@@ -12,7 +12,9 @@ a dependency to the site: the pages stay plain HTML/CSS/JS with no build step.
 | `node tools/qa/win-paths.mjs` | Browser: every arcade game played from its initial state to a win, then the stored record and the reset path; plus the hub's category links |
 | `node tools/qa/check-mobile.mjs` | 360px sweep: 47 pages (home, hub, ten shelves, ten games, guides, blog, character pages, legal pages, five `?lang=` views) with no document wider than the viewport, no control clipped by its own box, no broken or collapsed image, and no console error; deliberate horizontal scrollers and the fixed, clipped starfield are exempt |
 | `node tools/qa/check-lang.mjs` | Language contract: all 18 languages carry the 30 hub/category prose strings, `de`/`pt` cover every UI key, title, instruction, category and hub string without falling back to English, every key page has 18 hreflang alternates plus `x-default`, and `?lang=` on the homepage, hub, category and game pages sets `<html lang/dir>`, `localStorage`, the localized description and `og:locale`; unknown codes fall back, and both switchers write the query string back |
+| `node tools/qa/check-cls.mjs` | Layout stability: a static contract that the homepage still reserves height for the hero subtitle (both the line box and the two-line phone slot), the Play button and the question text, and that no page ships an `<img>` without dimensions; then measured CLS in headless Chrome on `/` at 360px, `/?lang=de` at 360px, `/` at desktop, and `/` with the webfonts blocked (limit 0.02) |
 | `node tools/build/build-pages.mjs` | Regenerates `/games/<category>/` pages, the "more in this category" blocks and every game's social tags from `tools/content/games-data.mjs` |
+| `node tools/build/sync-dates.mjs` | Rewrites every sitemap `<lastmod>` from the date the page prints, or from the UTC date of the commit that last touched it (`--check` reports drift instead of writing) |
 | `node tools/build/make-og.mjs` | Renders the 41 `og:image` cards into `games/og/` with headless Chrome |
 
 ## Requirements
@@ -35,6 +37,8 @@ node tools/qa/win-paths.mjs --only=memory,memory-echo,sudoku
 node tools/qa/check-lang.mjs          # language contract, standfirsts and ?lang= links
 node tools/qa/check-mobile.mjs        # 360px overflow sweep over 47 pages
 node tools/qa/check-mobile.mjs --only=/games/,/faq.html
+node tools/qa/check-cls.mjs           # layout stability (CLS) on the homepage, 360px and desktop
+node tools/qa/check-cls.mjs --only=/  # just the English homepage cases
 
 # Only after editing tools/content/games-data.mjs: rebuild what it generates.
 node tools/build/build-pages.mjs      # category pages, related blocks, social tags
@@ -65,18 +69,40 @@ games from two copies of one article. A game page and the category page that
 lists it may share the game's name. The sitemap half is a strict contract: no
 duplicate `<loc>`, no query strings, no redirect alias and no `404.html`, a
 `<lastmod>` in `YYYY-MM-DD` that is not in the future, every real page listed,
-and every listed file present on disk. The `<lastmod>` half is checked three
-ways: the format, the date the page itself prints (a page with a visible
-"last updated" date must carry that date in the sitemap), and — when a full
-clone is present — the commit that last touched the file, so a page edited
-without a lastmod bump fails. A shallow CI checkout has no per-file history,
-so that half is skipped with a note instead of failing every page.
+and every listed file present on disk.
+
+The `<lastmod>` half is a strict contract, and it uses one clock: **UTC**. A
+page that prints its own date carries that date (it is the site's public claim
+about the content, and a house-style change such as a new footer link must not
+overrule it); a page with no printed date carries the UTC date of the commit
+that last touched the file. Both are derived, never typed, so a date can no
+longer be a bulk stamp: `node tools/build/sync-dates.mjs` writes them and
+`--check` reports drift. On top of that the check fails when a page prints a
+date later than its own last commit (an unverifiable claim), when a byline,
+updated, meta or last-updated block shows a date without a
+`<time datetime="YYYY-MM-DD">` wrapper (nothing could check it), and when the
+blog index advertises a date the linked post does not carry. Full history is
+required, so the CI checkout uses `fetch-depth: 0`; in CI a shallow clone now
+fails instead of quietly skipping the git half.
 `check-site.mjs` imports the same
 `contentChecks()` function, so the CI step that already runs on every push
 covers these checks; run this file directly when you want the word-count
 report.
 
 
+
+`check-cls.mjs` is the layout-stability guard. It exists because the homepage
+loads Google Fonts without blocking paint: the browser paints the fallback,
+then swaps in Fredoka, and for a while that swap moved everything below the
+hero by 15px — the subtitle fitted on one line in Fredoka and on two in the
+fallback, so `.stage`, the speech bubble and the genie all jumped when the font
+landed. The fix pins the line box (`line-height`) and reserves a two-line slot
+below 400px, where the line count can flip either way depending on the font and
+the language. The check proves both halves: a static contract that the
+reservations are still in `index.html`, and a measured CLS well under 0.02 on
+the homepage at 360px, in German, at desktop, and with the webfonts blocked.
+Run it with `node tools/qa/check-cls.mjs`; it takes about 25 seconds and needs
+the same Chrome as the other browser checks.
 
 `check-lang.mjs` is the repeatable language test. It reads the same
 dictionaries in a bare sandbox to prove every language has its own hub and

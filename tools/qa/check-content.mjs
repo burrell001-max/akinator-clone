@@ -90,10 +90,16 @@ function stripTags(text) {
 }
 
 /* Git history is the only record of when a file actually changed. A shallow
-   clone (the CI default) has one commit, so asking it about a page would
-   return the wrong date for every page, and a wrong date is worse than no
-   date: the check reports that history is unavailable and leaves the
-   page-printed date and the format checks to do the work. */
+   clone has one commit, so asking it about a page would return the wrong date
+   for every page, and a wrong date is worse than no date: locally the check
+   reports that history is unavailable and leaves the page-printed date and the
+   format checks to do the work, while in CI it fails, because the workflow
+   checks out with fetch-depth: 0 and a shallow clone there means the date
+   guard has silently stopped running.
+
+   Dates are compared in UTC. git records the committer's own offset, and an
+   earlier batch of <lastmod> values used local dates while a later batch used
+   UTC, which is how one field ended up with two conventions. */
 function gitProbe(root) {
   const run = (args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   try {
@@ -112,10 +118,10 @@ function gitProbe(root) {
     available: true,
     lastCommit(rel) {
       try {
-        const date = execFileSync("git", ["log", "-1", "--format=%cs", "--", rel], {
+        const iso = execFileSync("git", ["log", "-1", "--format=%cI", "--", rel], {
           cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]
         }).trim();
-        return date || "";
+        return iso ? new Date(iso).toISOString().slice(0, 10) : "";
       } catch {
         return "";
       }
@@ -293,6 +299,22 @@ export async function contentChecks(root = ROOT) {
     return dates.length ? dates.sort().at(-1) : "";
   };
 
+  /* A date a page only prints as text ("Published November 7, 2026") cannot be
+     compared with the sitemap by anything, so a byline, updated, meta or
+     last-updated block that shows one without a <time> is a problem. Prose that
+     happens to mention a date is not affected: only those four date blocks are
+     read. */
+  const unmarkedDate = (html) => {
+    const blocks = html.match(/<[a-z]+[^>]*class="[^"]*\b(?:byline|updated|meta|last-updated)\b[^"]*"[^>]*>[\s\S]{0,240}?<\/[a-z]+>/gi) || [];
+    const shown = /(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*20\d\d|\b\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+20\d\d/;
+    for (const block of blocks) {
+      if (block.includes("<time")) continue;
+      const found = block.match(shown);
+      if (found) return found[0];
+    }
+    return "";
+  };
+
   for (const entry of entries) {
     if (!entry.loc) {
       fail("sitemap.xml", "an entry has no <loc>");
@@ -327,18 +349,31 @@ export async function contentChecks(root = ROOT) {
 
       const html = await readFile(target, "utf8");
       const printed = visibleDate(html);
-      if (printed && printed !== entry.lastmod) {
-        fail("sitemap.xml", `${entry.loc} says ${entry.lastmod} but the page prints ${printed}`);
-      }
-      /* When a page prints its own date, that date is the authority: a house
-         style change (a footer link, an ad tag) is not a content change, and
-         pushing lastmod forward for one would claim the page had changed.
-         Pages with no printed date fall back to the commit that touched them. */
-      if (git.available && !printed) {
-        const changed = git.lastCommit(rel);
-        if (changed && entry.lastmod < changed) {
-          fail("sitemap.xml", `${entry.loc} is stale: lastmod ${entry.lastmod} is older than the last commit (${changed})`);
+      const committed = git.available ? git.lastCommit(rel) : "";
+
+      /* A page that prints its own date carries that date: it is the site's
+         public claim about the content, and a house-style change (a footer
+         link, an ad tag) must not overrule it. A page with no printed date
+         carries the UTC date of the commit that last touched it, so the value
+         is derived rather than stamped. tools/build/sync-dates.mjs writes both
+         cases; either mismatch below means the sitemap is claiming something
+         the file and its history do not support. */
+      if (printed) {
+        if (printed !== entry.lastmod) {
+          fail("sitemap.xml", `${entry.loc} says ${entry.lastmod} but the page prints ${printed} (node tools/build/sync-dates.mjs)`);
         }
+        if (committed && printed > committed) {
+          fail("sitemap.xml", `${entry.loc} prints ${printed}, later than the last commit that touched ${rel} (${committed})`);
+        }
+      } else if (committed && entry.lastmod !== committed) {
+        fail("sitemap.xml", `${entry.loc} has lastmod ${entry.lastmod}, but the last commit that touched ${rel} is ${committed} (node tools/build/sync-dates.mjs)`);
+      }
+
+      /* A date a visitor can read must be machine-readable, or nothing can
+         compare it with the sitemap and a byline can drift for years. */
+      const loose = unmarkedDate(html);
+      if (loose) {
+        fail(rel, `prints "${loose}" without a <time datetime=\"YYYY-MM-DD\"> wrapper, so the sitemap cannot be checked against it`);
       }
     }
     listed.add(rel);
@@ -353,7 +388,33 @@ export async function contentChecks(root = ROOT) {
     if (listed.has(alias)) fail("sitemap.xml", `lists the alias ${alias}`);
   }
 
-  if (!git.available) notes.push(`sitemap lastmod vs git: ${git.why}`);
+  /* The blog index advertises a date for every post it lists, so that date has
+     to appear on the post itself: an index is a claim about the page behind it. */
+  const blog = await readFile(join(root, "blog.html"), "utf8");
+  const listing = /<h3><a href="([^"]+)"[^>]*>[^<]*<\/a><\/h3>\s*<p class="updated">[\s\S]{0,240}?<time[^>]*datetime="(\d{4}-\d{2}-\d{2})"/g;
+  let listings = 0;
+  for (const [, href, advertised] of blog.matchAll(listing)) {
+    const path = href.replace("https://mindgenieai.xyz/", "");
+    const file = join(root, path.endsWith("/") ? `${path}index.html` : path);
+    if (!existsSync(file)) {
+      fail("blog.html", `lists ${path}, which does not exist`);
+      continue;
+    }
+    listings++;
+    const own = [...(await readFile(file, "utf8")).matchAll(/<time[^>]*datetime="(\d{4}-\d{2}-\d{2})"/g)].map((match) => match[1]);
+    if (!own.includes(advertised)) {
+      fail("blog.html", `dates ${path} as ${advertised}, but that page prints ${own.join(", ") || "no date"}`);
+    }
+  }
+  notes.push(`blog index: ${listings} listed post date(s) matched to the page that carries them`);
+
+  if (!git.available) {
+    if (process.env.CI) {
+      fail("sitemap.xml", `git history is required to verify <lastmod> and this checkout has none (${git.why}); check out with fetch-depth: 0`);
+    } else {
+      notes.push(`sitemap lastmod vs git: ${git.why}`);
+    }
+  }
 
   const shortest = [...pages].sort((a, b) => a.words - b.words).slice(0, 8);
   return { problems, notes, pages, aliases, skipped, entries, shortest };
