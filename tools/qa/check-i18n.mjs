@@ -688,6 +688,26 @@ if (untranslated.size) {
     !/data-i18n="hub_link"/.test(block)
   ).length;
   if (unwiredBlocks) fail(`${unwiredBlocks} generated "More in …" block(s) are not wired to the dictionaries`);
+  /* Each sibling card repeats the one-line description the localized hub cards
+     show, so every card needs the hook and every language needs the line. */
+  const bareCards = relatedBlocks
+    .flatMap((block) => block.match(/<a class="card"[\s\S]*?<\/a>/g) || [])
+    .filter((card) => !/data-mg-blurb="[^"]+"/.test(card)).length;
+  if (bareCards) fail(`${bareCards} sibling card(s) in generated "More in …" blocks carry an untranslated blurb`);
+  const blurbSlugs = [...new Set(relatedBlocks
+    .flatMap((block) => [...block.matchAll(/data-mg-blurb="([^"]+)"/g)].map((entry) => entry[1])))];
+  const missingBlurbs = [];
+  for (const code of CODES) {
+    const table = HOWTO[code] || [];
+    for (const slug of blurbSlugs) {
+      const index = SLUGS.indexOf(slug);
+      const value = index === -1 ? "" : table[index];
+      if (!value || !String(value).trim()) missingBlurbs.push(`${code}:${slug}`);
+    }
+  }
+  if (missingBlurbs.length) {
+    fail(`${missingBlurbs.length} sibling blurb(s) have no line in the blurb table (${missingBlurbs.slice(0, 4).join(", ")}…)`);
+  }
   const tagChips = html.flatMap((page) => page.match(/<span class="tag"[^>]*>/g) || []);
   const unwiredTags = tagChips.filter((chip) => !/data-(mg-text|i18n)="/.test(chip)).length;
   if (unwiredTags) fail(`${unwiredTags} tag chip(s) on game and category cards carry no translation hook`);

@@ -606,7 +606,13 @@
       el.textContent = game(el.getAttribute("data-mg-howto"), "howto");
     });
     each(scope, "[data-mg-blurb]", function (el) {
-      el.textContent = game(el.getAttribute("data-mg-blurb"), "howto");
+      /* Sibling cards keep their hand-written English line in data-mg-blurb-en,
+         the same way data-en protects a label; hub cards have none, so the
+         dictionary supplies the English wording there too. */
+      var en = el.getAttribute("data-mg-blurb-en");
+      el.textContent = current === "en" && en !== null
+        ? en
+        : game(el.getAttribute("data-mg-blurb"), "howto");
     });
     each(scope, "[data-mg-standfirst]", function (el) {
       if (!el.hasAttribute("data-en")) el.setAttribute("data-en", el.textContent);
