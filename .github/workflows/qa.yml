@@ -1,8 +1,9 @@
 name: QA
 
 # Runs the committed harness on every push, pull request and Monday morning.
-# Nothing paid and nothing to install: the static checks are plain Node, and the
-# browser checks use the Chrome that the ubuntu runner image already provides.
+# Nothing paid and nothing to install: the static checks are plain Node, the
+# browser checks use the Chrome that the ubuntu runner image already provides,
+# and the engine tests are standard-library unittest over the FastAPI app.
 #
 # fetch-depth: 0 is deliberate. The sitemap guard derives every <lastmod> from
 # the date the page prints, or from the UTC date of the commit that last
@@ -70,6 +71,23 @@ jobs:
       - name: OG cards are all present
         run: |
           test "$(ls games/og/*.jpg | wc -l)" -ge 41
+
+  engine:
+    name: Feedback learning gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the engine's dependencies
+        run: pip install -r requirements.txt
+      - name: Three sessions apply a correction once, and nothing else does
+        # tests/test_learning_gate.py calls the endpoint function against a
+        # temporary database: no server, no network, no browser. A regression
+        # here changes how the genie answers, which is why it runs every push.
+        run: python -m unittest discover -s tests -v
 
   browser:
     name: Game win paths, language contract, 360px sweep and layout stability
