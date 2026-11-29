@@ -13,7 +13,7 @@ window.MGI18N_DESC.vi = [
   "Lật thẻ và ghép đủ sáu cặp với ít nước đi nhất.",
   "Bốn ô sáng lên theo thứ tự; lặp lại chuỗi khi nó dài dần.",
   "Bấm xếp một tập đã xáo theo thứ tự — số từ nhỏ đến lớn hoặc từ theo A đến Z — đua với đồng hồ.",
-  "Sáu mươi giây tính nhẩm bốn phép tính, với chuỗi đúng cần giữ.",
+  "Sáu mươi giây tính nhẩm với bốn phép tính, cùng chuỗi đúng cần giữ.",
   "Xếp các ô đánh số trên bàn 3×3 hoặc 4×4. Mọi lần xáo đều có lời giải.",
   "Tám giá trị ở bốn cách viết — phân số, số thập phân, phần trăm, hỗn số — xếp tăng dần đua với đồng hồ.",
   "Bốn mươi lăm giây, ba giỏ, mỗi lần một quy tắc. Đưa từng số vào giỏ thỏa quy tắc.",

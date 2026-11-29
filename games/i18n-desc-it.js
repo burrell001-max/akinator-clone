@@ -3,7 +3,7 @@
 window.MGI18N_DESC = window.MGI18N_DESC || {};
 window.MGI18N_DESC.it = [
   "Indovina un codice nascosto con risposte esatte e vicine. Tre livelli di difficoltà e dieci tentativi.",
-  "Una griglia logica illustrata sei per sei al giorno, generata dalla data. Tiene la tua serie.",
+  "Una griglia logica illustrata sei per sei al giorno, generata dalla data. Tiene traccia della tua serie.",
   "Fai scorrere e unisci tessere con numeri uguali su una scacchiera 4×4 per raddoppiarle.",
   "Dieci parole mescolate, un indizio per ciascuna e punti che un indizio ti costa.",
   "Deduci la parola nascosta di cinque lettere in sei tentativi con risposte verdi e ambra.",
@@ -11,7 +11,7 @@ window.MGI18N_DESC.it = [
   "Una griglia veloce nove per nove con Facile, Medio e Difficile, tastierino per il telefono e contatore dei risolti.",
   "La griglia completa: quattro difficoltà, conflitti evidenziati, gioco da tastiera e cronometro.",
   "Gira le carte e abbina tutte e sei le coppie con il minor numero di mosse.",
-  "Quattro tasti si accendono in sequenza: ripetila mentre la serie cresce.",
+  "Quattro tasti si accendono in sequenza: ripeti la sequenza mentre cresce.",
   "Metti in ordine una serie mescolata — numeri dal più piccolo o parole dalla A alla Z — contro il tempo.",
   "Sessanta secondi di aritmetica sulle quattro operazioni, con una serie da difendere.",
   "Disponi le tessere numerate su una scacchiera 3×3 o 4×4. Ogni mescolamento ha soluzione.",

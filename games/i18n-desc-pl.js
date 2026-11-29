@@ -3,7 +3,7 @@
 window.MGI18N_DESC = window.MGI18N_DESC || {};
 window.MGI18N_DESC.pl = [
   "Odkryj ukryty kod, korzystając z dokładnych i przybliżonych podpowiedzi. Trzy poziomy trudności i dziesięć prób.",
-  "Codziennie jedna siatka logiczna z obrazkiem sześć na sześć, budowana z daty. Liczy twoją serię.",
+  "Codziennie jedna siatka logiczna z obrazkiem sześć na sześć, budowana z daty. Śledzi twoją serię.",
   "Przesuwaj i łącz kafle z tymi samymi liczbami na planszy 4×4, aby je podwoić.",
   "Dziesięć pomieszanych słów, podpowiedź do każdego i punkty, które kosztuje podpowiedź.",
   "Odkryj ukryte pięcioliterowe słowo w sześciu próbach, korzystając z zielonych i bursztynowych podpowiedzi.",
@@ -13,12 +13,12 @@ window.MGI18N_DESC.pl = [
   "Odkrywaj karty i dopasuj wszystkie sześć par w jak najmniejszej liczbie ruchów.",
   "Cztery pola zapalają się po kolei; powtórz sekwencję, która rośnie z każdą rundą.",
   "Ustaw pomieszany zestaw w kolejności — liczby od najmniejszej lub słowa od A do Z — na czas.",
-  "Sześćdziesiąt sekund arytmetyki na czterech działaniach, z serią do utrzymania.",
+  "Sześćdziesiąt sekund arytmetyki z czterema działaniami i serią, którą trzeba utrzymać.",
   "Ułóż numerowane kafle na planszy 3×3 lub 4×4. Każde pomieszanie da się rozwiązać.",
   "Osiem wartości w czterech zapisach — ułamki, liczby dziesiętne, procenty, liczby mieszane — ustawionych rosnąco na czas.",
   "Czterdzieści pięć sekund, trzy kosze, jedna zasada naraz. Wrzuć każdą liczbę do kosza zgodnego z zasadą.",
   "Napraw pomieszany rząd siedmiu liczb najmniejszą liczbą zamian. Bez podpowiedzi i bez tasowania.",
-  "Sześć wydarzeń historycznych na rundę. Klikaj je w kolejności, w jakiej się stały; lata pozostają ukryte do odpowiedzi.",
+  "Sześć wydarzeń historycznych na rundę. Klikaj je w kolejności, w jakiej się wydarzyły; lata pozostają ukryte do odpowiedzi.",
   "Cztery liczby, trzy puste miejsca na działania i cel. Zbuduj równanie od lewej do prawej.",
   "Sześćdziesiąt sekund równań z brakującą wartością za każdym razem w innym miejscu.",
   "Pięć ciągów liczb odtworzonych z dzisiejszej daty. Znajdź regułę i podaj następny wyraz.",

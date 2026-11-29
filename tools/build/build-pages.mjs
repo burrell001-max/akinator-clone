@@ -139,7 +139,7 @@ function card(game, key) {
   return `      <a class="card cat-card" href="/games/${game.slug}.html">
         <span class="cat-card-glyph" aria-hidden="true">${game.glyph}</span>
         <h3 data-mg-title="${game.slug}">${esc(game.name)}</h3>
-        <p data-mg-howto="${game.slug}">${esc(howto(game))}</p>
+        <p data-mg-desc="${game.slug}">${esc(game.blurb)}</p>
         <span class="tag" data-mg-text="${diffKey}">${esc(game.difficulty)}</span>
       </a>`;
 }

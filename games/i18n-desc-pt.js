@@ -3,7 +3,7 @@
 window.MGI18N_DESC = window.MGI18N_DESC || {};
 window.MGI18N_DESC.pt = [
   "Adivinha um código escondido com pistas exatas e aproximadas. Três níveis de dificuldade e dez tentativas.",
-  "Uma grelha lógica ilustrada de seis por seis por dia, gerada a partir da data. Mantém a tua sequência.",
+  "Uma grelha lógica ilustrada de seis por seis por dia, gerada a partir da data. Acompanha a tua sequência.",
   "Desliza e combina peças de números iguais num tabuleiro 4×4 para as duplicar.",
   "Dez palavras baralhadas, uma pista para cada e pontos que uma pista te custa.",
   "Deduz a palavra escondida de cinco letras em seis tentativas com pistas verdes e âmbar.",
@@ -25,7 +25,7 @@ window.MGI18N_DESC.pt = [
   "Uma grelha de nove por nove por dia, gerada pela data e verificada com solução única, com uma sequência para manter.",
   "Uma grelha de seis por seis com caixas de dois por três: mais curta do que um sudoku completo, a mesma lógica e uma grelha nova em cada partida.",
   "Quatro por quatro, quatro dígitos, caixas de dois por dois. Um sudoku que terminas em menos de um minuto.",
-  "Os quadrados acendem-se numa grelha de quatro por quatro e apagam-se. Clica-os de volta à medida que cada ronda acrescenta mais um.",
+  "Os quadrados acendem-se numa grelha de quatro por quatro e apagam-se. Clica neles outra vez à medida que cada ronda acrescenta mais um.",
   "Uma cadeia de dígitos aparece e desaparece. Escreve-a e a seguinte terá mais um dígito.",
   "As formas aparecem numa ordem numerada e depois espalham-se. Clica-as pela sequência que viste.",
   "Dez pistas de palavras cruzadas com contagem de letras em dois minutos. As ajudas revelam uma letra e custam pontos.",
