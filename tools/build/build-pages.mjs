@@ -57,6 +57,25 @@ function ensureAdsenseHead(html) {
   return html.slice(0, at + 6) + "\n" + ADSENSE_HEAD + "\n" + html.slice(at + 6);
 }
 
+/* Site-wide pageviews. The tag is the one the account owner supplied, unchanged;
+   it goes last in the head, after the ad loader, so it is in the document before
+   track.js can inject a copy of the same library (count.js uses the first
+   data-goatcounter tag it finds, and a second copy would send a second
+   pageview). It is added by this script as well as by hand, so a rebuilt page
+   keeps it. */
+const GOATCOUNTER_TAG =
+  '<script data-goatcounter="https://mindgenie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>';
+
+function ensureGoatcounter(html) {
+  if (html.includes("data-goatcounter=")) return html;
+  const at = html.lastIndexOf("</head>");
+  if (at === -1) return html;
+  const eol = html.includes("\r\n") ? "\r\n" : "\n";
+  const lineStart = html.lastIndexOf("\n", at) + 1;
+  const indent = /^[ \t]*/.exec(html.slice(lineStart, at))[0];
+  return `${html.slice(0, lineStart)}${indent}${GOATCOUNTER_TAG}${eol}${indent}${html.slice(at)}`;
+}
+
 /* Line endings are a checkout concern, not a content one: Windows checkouts are
    CRLF (core.autocrlf=true) while CI is LF. Build every page with LF so the
    block regexes can never leave a stray \r behind, then write the result back
@@ -409,7 +428,7 @@ function patchGamePage(html, game) {
   const cat = CATEGORIES[game.cats[0]];
   out = rewriteImage(out, ogImage(game.slug), `${game.name} - ${cat.name} on MindGenieAI`);
   out = replaceHreflang(out, `/games/${game.slug}.html`);
-  return out;
+  return ensureGoatcounter(out);
 }
 
 /* ── Hub footer category row ─────────────────────────────────────────────── */
@@ -437,7 +456,7 @@ ${CATEGORY_ORDER.map((key) => `    <a href="/games/${CATEGORIES[key].slug}/">${e
   const anchor = out.lastIndexOf("\n", at) + 1;
   const head = out.slice(0, anchor).replace(/\s+$/, "");
   const tail = out.slice(anchor).replace(/^\n+/, "");
-  return `${head}\n\n${row}\n\n${tail}`;
+  return ensureGoatcounter(`${head}\n\n${row}\n\n${tail}`);
 }
 
 /* ── Run ─────────────────────────────────────────────────────────────────── */
@@ -458,7 +477,7 @@ for (const key of CATEGORY_ORDER) {
     /* First build: adopt the checkout's convention from an existing page. */
   }
   const eol = existing === null ? hubEol : eolOf(existing);
-  const next = withEol(categoryPage(key), eol);
+  const next = withEol(ensureGoatcounter(categoryPage(key)), eol);
   if (next !== existing) await writeFile(file, next, "utf8");
   pages++;
 }

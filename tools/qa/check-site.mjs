@@ -65,7 +65,9 @@ for (const file of htmlFiles) {
 
   const refs = [...html.matchAll(/(?:href|src)\s*=\s*"([^"]+)"/gi)].map((match) => match[1]);
   for (const ref of refs) {
-    if (/^(https?:|mailto:|tel:|data:|#)/i.test(ref)) continue;
+    /* A protocol-relative //host/path is another origin, not a page in the
+       checkout: GoatCounter's counter is loaded that way. */
+    if (/^(https?:|mailto:|tel:|data:|#|\/\/)/i.test(ref)) continue;
     const clean = ref.split("?")[0].split("#")[0];
     if (!clean) continue;
     const target = clean.startsWith("/") ? join(ROOT, clean) : join(file, "..", clean);

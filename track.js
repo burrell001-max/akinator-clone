@@ -57,6 +57,16 @@
   function load() {
     if (loading || shouldSkip()) return;
     loading = true;
+    /* Every page now carries the site's own GoatCounter tag in its head, so the
+       library is already there or on its way. Loading it again would send a
+       second pageview for the same visit, so reuse that tag and only wait for
+       its load before flushing the queued events. */
+    var tag = document.querySelector("script[data-goatcounter]");
+    if (tag) {
+      if (window.goatcounter && typeof window.goatcounter.count === "function") flush();
+      else tag.addEventListener("load", flush);
+      return;
+    }
     var script = document.createElement("script");
     script.async = true;
     script.setAttribute("data-goatcounter", ENDPOINT);
