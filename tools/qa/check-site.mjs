@@ -368,6 +368,50 @@ for (const file of htmlFiles) {
 }
 notes.push(`social metadata complete on ${socialPages} page(s)`);
 
+/* ── Pageviews: every page is counted ─────────────────────────────────────
+   tools/build/build-pages.mjs and build-locales.mjs give the tag to the pages
+   they generate, but the blog, the guides, the legal pages and the character
+   pages are written by hand: nothing else stops a new one shipping untracked,
+   and a page without the tag counts nothing while looking perfectly fine.
+
+   The attributes are compared one by one rather than as a string. build-locales
+   serialises the dumped DOM, which writes the boolean attribute as async="",
+   and that is the same tag: only the endpoint and the loader matter. */
+const GOATCOUNTER_ENDPOINT = "https://mindgenie.goatcounter.com/count";
+const GOATCOUNTER_SRC = "//gc.zgo.at/count.js";
+let countedPages = 0;
+for (const file of htmlFiles) {
+  const rel = relative(ROOT, file).replace(/\\/g, "/");
+  if (rel.startsWith("tools/")) continue;
+  const html = await readFile(file, "utf8");
+  /* Same definition of a page as the social block above: the search-console
+     token has no <html> at all, and a meta-refresh alias only forwards. */
+  if (!/<html[\s>]/i.test(html) || /http-equiv="?refresh|location\.replace\(/.test(html)) continue;
+  const tags = [...html.matchAll(/<script\b[^>]*data-goatcounter[^>]*>/gi)].map((match) => match[0]);
+  const endpoint = attr(tags[0] || "", "data-goatcounter");
+  const src = attr(tags[0] || "", "src");
+  if (!tags.length) {
+    fail(rel, "missing the GoatCounter tag: this page counts nothing");
+    continue;
+  }
+  if (tags.length > 1) {
+    fail(rel, `has ${tags.length} GoatCounter tags; one page sends one pageview`);
+    continue;
+  }
+  if (endpoint !== GOATCOUNTER_ENDPOINT) {
+    fail(rel, `data-goatcounter is "${endpoint}", expected "${GOATCOUNTER_ENDPOINT}"`);
+    continue;
+  }
+  if (!/\basync\b/i.test(tags[0])) fail(rel, "the GoatCounter tag is missing async");
+  if (src !== GOATCOUNTER_SRC) fail(rel, `the GoatCounter tag loads "${src}", expected "${GOATCOUNTER_SRC}"`);
+  if (!html.slice(0, html.indexOf("</head>")).includes(tags[0])) {
+    fail(rel, "the GoatCounter tag is outside <head>");
+    continue;
+  }
+  countedPages++;
+}
+notes.push(`GoatCounter tag on ${countedPages} page(s)`);
+
 /* ── Static localized routes ───────────────────────────────────────────────
    /de/games/ and /ja/games/sudoku/ are real files built by
    tools/build/build-locales.mjs, not redirects: each one names its language,
