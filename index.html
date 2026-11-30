@@ -1882,7 +1882,7 @@
     <a href="https://mindgenieai.xyz/terms.html" data-i18n="f_terms">Terms of Service</a>
     <a href="https://mindgenieai.xyz/legal.html">Legal</a>
   </div>
-  <div class="footer-copy"> © 2026 MindGenie AI — All rights reserved · <a href="mailto:hello@mindgenieai.xyz">hello@mindgenieai.xyz</a> <br> <span class="view-counter"> 👁 Total Seers: <span id="viewCount">Loading...</span> </span> ·  · Written by <a href="about.html">Kent B Williams</a></div>
+  <div class="footer-copy"> © 2026 MindGenie AI — All rights reserved · <a href="mailto:hello@mindgenieai.xyz">hello@mindgenieai.xyz</a> <br> <span id="viewCounter" hidden><span class="view-counter"> 👁 Total Seers: <span id="viewCount"></span> </span> · </span>Written by <a href="about.html">Kent B Williams</a></div>
   </footer>
 
     <!-- Sponsored links: moved below the footer and de-emphasized so they don't compete with gameplay -->
@@ -2085,20 +2085,30 @@
         }, 600000);
 
         // ── GOATCOUNTER VISITOR DISPLAY ──
+        /* The total comes from GoatCounter's public counter, which only answers
+           once the visitor counter is enabled on the account; until then the
+           request fails. A count kept in this browser would be a different,
+           invented figure for every visitor, so the footer shows nothing — or
+           the last real total this browser saw, which is still the real one if
+           the request merely failed. */
         async function loadVisitorCount() {
+            const wrapEl  = document.getElementById('viewCounter');
+            const viewEl  = document.getElementById('viewCount');
+            const proofEl = document.getElementById('socialProofText');
+            let total = 0;
             try {
-                const res  = await fetch('https://mindgenie.goatcounter.com/counter//.json');
-                const data = await res.json();
-                const total = Number(data.count);
-                document.getElementById('viewCount').innerText = total.toLocaleString();
-                const proofEl = document.getElementById('socialProofText');
-                if (proofEl && total > 0) {
-                    window._played = total; proofEl.textContent = t('played', { n: total.toLocaleString() });
-                }
+                const res = await fetch('https://mindgenie.goatcounter.com/counter//.json');
+                if (!res.ok) throw new Error('counter ' + res.status);
+                total = Number((await res.json()).count) || 0;
+                if (total > 0) localStorage.setItem('mindgenie_views_total', String(total));
             } catch(e) {
-                const local = parseInt(localStorage.getItem('mindgenie_views') || '0') + 1;
-                localStorage.setItem('mindgenie_views', local);
-                document.getElementById('viewCount').innerText = Number(local).toLocaleString();
+                total = Number(localStorage.getItem('mindgenie_views_total') || '0') || 0;
+            }
+            if (total <= 0) return;
+            viewEl.innerText = total.toLocaleString();
+            wrapEl.hidden = false;
+            if (proofEl) {
+                window._played = total; proofEl.textContent = t('played', { n: total.toLocaleString() });
             }
         }
         loadVisitorCount();
