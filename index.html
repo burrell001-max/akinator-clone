@@ -2087,7 +2087,7 @@
         // ── GOATCOUNTER VISITOR DISPLAY ──
         async function loadVisitorCount() {
             try {
-                const res  = await fetch('https://kbwill41.goatcounter.com/counter//.json');
+                const res  = await fetch('https://mindgenie.goatcounter.com/counter//.json');
                 const data = await res.json();
                 const total = Number(data.count);
                 document.getElementById('viewCount').innerText = total.toLocaleString();

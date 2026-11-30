@@ -25,7 +25,7 @@
 (function () {
   "use strict";
 
-  var ENDPOINT = "https://kbwill41.goatcounter.com/count";
+  var ENDPOINT = "https://mindgenie.goatcounter.com/count";
   var queue = [];
   var loading = false;
   var opened = false;
