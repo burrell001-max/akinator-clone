@@ -64,7 +64,6 @@
 <meta name="twitter:title" content="MindGenie AI: Free Character Guessing Game">
 <meta name="twitter:description" content="Think of any character and let the Genie guess it. A free 20 questions game covering movie, TV, anime, game and historical characters, with no sign-up.">
 <meta name="twitter:image" content="https://mindgenieai.xyz/og-image.jpg">
-<meta name="robots" content="index, follow">
 
     <!-- Favicons -->
     <link rel="icon" href="/favicon.ico" sizes="any">
@@ -145,8 +144,8 @@
 
     <!-- Analytics: loaded after window.load so they don't compete with initial
          render / Core Web Vitals. gtag() calls are buffered on window.dataLayer as usual.
-         GoatCounter moved into /track.js, which loads the counter and sends the
-         round funnel events, so there is one loader and one queue for them. -->
+         GoatCounter loads from its own tag in this head, and /track.js reuses
+         that tag to send the round funnel events: one loader, one queue. -->
     <script>
       gtag('js', new Date());
       gtag('config', 'G-XV64DRRJGD');
@@ -312,7 +311,7 @@
             animation: introFadeDown 0.7s ease both;
         }
         .logo-area h1 {
-            font-family: 'Cinzel', serif;
+            font-family: 'Fredoka', sans-serif;
             font-size: clamp(2.4rem, 8vw, 3.8rem);
             font-weight: 900;
             color: var(--gold);
@@ -683,7 +682,7 @@
         }
 
         .guess-name {
-            font-family: 'Cinzel', serif;
+            font-family: 'Fredoka', sans-serif;
             font-size: 2.4rem;
             color: var(--gold);
             display: block;
@@ -856,7 +855,7 @@
             margin-bottom: 10px;
         }
         .content-section h2 {
-            font-family: 'Cinzel', serif;
+            font-family: 'Fredoka', sans-serif;
             font-size: 1.4rem;
             color: var(--gold);
             margin-bottom: 14px;
@@ -895,7 +894,7 @@
             background: rgba(20, 14, 50, 0.85);
         }
         .store-card h3 {
-            font-family: 'Cinzel', serif;
+            font-family: 'Fredoka', sans-serif;
             font-size: 0.98rem;
             color: var(--gold);
             line-height: 1.35;
@@ -956,7 +955,7 @@
             margin: 20px 0 10px;
         }
         .pre-footer-cta h3 {
-            font-family: 'Cinzel', serif;
+            font-family: 'Fredoka', sans-serif;
             color: var(--gold);
             font-size: 1.15rem;
             margin-bottom: 8px;
@@ -1733,7 +1732,7 @@
         <div class="section-divider" id="about"><span data-i18n="aboutTitle">About MindGenie, the Free AI Character Guessing Game</span></div>
         <div class="content-section">
             <p data-i18n="aboutP1">MindGenie AI is a free browser-based AI guessing game and mind reader inspired by classic "20 questions" style games. Think of any character — real, fictional, historical, or from pop culture — and the Genie will ask you a short series of simple yes-or-no style questions to work out who you're thinking of.</p>
-            <p data-i18n="aboutP2">Under the hood, each answer narrows down a large pool of possible characters by comparing the traits you've confirmed or ruled out against traits already known about thousands of characters. The more distinctive a character is — a unique power, a rare job, a specific era — the fewer questions it usually takes. Characters who share a lot of traits with someone more famous, like a supporting cast member or a minor villain, tend to take longer and occasionally stump the Genie entirely.</p>
+            <p data-i18n="aboutP2">Under the hood, each answer narrows down a large pool of possible characters by comparing the traits you've confirmed or ruled out against traits already known about fifty characters. The more distinctive a character is — a unique power, a rare job, a specific era — the fewer questions it usually takes. Characters who share a lot of traits with someone more famous, like a supporting cast member or a minor villain, tend to take longer and occasionally stump the Genie entirely.</p>
             <p data-i18n="aboutP3">When you rate a guess as right or wrong, that rating is saved as an anonymous statistic. We review these stats to see which characters are guessed easily and which stump the Genie, and use them to decide which characters and questions to add or improve in future updates.</p>
             <p data-i18n-html="aboutP4">No account, download, or payment is required — just open the page and start playing. <a href="https://mindgenieai.xyz/about.html" style="color:var(--gold-dim);">Read more about how the Genie works &rarr;</a></p>
         </div>
@@ -2032,7 +2031,7 @@
         const wakeMessages = [
             "⏳ Preparing the Genie... this only happens the first time today.",
             "✨ Opening the ancient library...",
-            "🔮 Searching millions of characters...",
+            "🔮 Searching fifty characters...",
             "👁 Almost ready..."
         ];
         let wakeMsgIndex = 0;
