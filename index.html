@@ -51,6 +51,19 @@
 <meta name="twitter:description" content="Think of a famous character and let the Genie guess it. A free 20 questions game with 50 movie, TV, anime, game and history characters, and no sign-up.">
 <meta name="twitter:image" content="https://mindgenieai.xyz/og-image.jpg">
 
+    <!-- Language-pending guard: see the rule of the same name in the stylesheet.
+         The stored language is applied by script at the end of the body, so English
+         text would paint first and reflow when German, French or Japanese arrived:
+         that moved everything below the speech bubble by up to 37px. Hiding the two
+         blocks until applyLang() has run makes the first paint already final. The
+         timeout reveals them anyway if a script throws on the way. -->
+    <script>
+      document.documentElement.classList.add('mg-i18n-pending');
+      setTimeout(function () {
+        document.documentElement.classList.remove('mg-i18n-pending');
+      }, 3000);
+    </script>
+
     <!-- Favicons -->
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">
@@ -164,7 +177,7 @@
         body {
             background:
                 radial-gradient(circle at top, #243b72 0%, #171c3b 35%, #10162d 70%, #090d18 100%);
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', 'MG Text Fallback', sans-serif;
             color: var(--white);
             min-height: 100vh;
             display: flex;
@@ -204,6 +217,11 @@
         .nebula-1 { width: 500px; height: 500px; background: var(--violet); top: -100px; left: -150px; }
         .nebula-2 { width: 400px; height: 400px; background: #3a1f8c; bottom: 10%; right: -100px; }
         .nebula-3 { width: 300px; height: 300px; background: var(--gold-dim); top: 40%; left: 30%; opacity: 0.08; }
+
+        /* Hidden until the stored language has been applied. A layout that changes
+           while it is invisible cannot shift anything a visitor can see. */
+        html.mg-i18n-pending .stage,
+        html.mg-i18n-pending #interactionArea { visibility: hidden; }
 
         .page-wrap {
             position: relative;
@@ -1058,7 +1076,7 @@
     
         /* ═══ SKY THEME (Akinator-style layout) — overrides the original dark theme ═══ */
         :root { --white:#17384c; --smoke:#3b6078; --gold:#d98200; --gold-dim:#1c63ad; --glow:#4a8df0; --violet:#2f78d6; }
-        body { background: linear-gradient(180deg,#4f86d8 0%,#8fb0ee 38%,#c9d3fb 72%,#dfe6fb 100%) fixed; font-family:'Inter',sans-serif; color:#17384c; }
+        body { background: linear-gradient(180deg,#4f86d8 0%,#8fb0ee 38%,#c9d3fb 72%,#dfe6fb 100%) fixed; font-family:'Inter','MG Text Fallback',sans-serif; color:#17384c; }
         body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
             background: radial-gradient(120% 55% at 15% 100%, rgba(255,255,255,.35), transparent 60%),
                         radial-gradient(90% 50% at 95% 65%, rgba(122,108,230,.28), transparent 62%); }
@@ -1089,6 +1107,19 @@
             font-family:'MG Sub Fallback';
             src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Roboto'), local('Segoe UI');
             size-adjust: 94%;
+        }
+        /* The body face is measured the same way as the subtitle's. Inter is 5.3%
+           wider than Arial at the same size on Windows (1337px against 1270px for
+           the roster note, measured), so a line that fits in Arial could break in
+           Inter and change its height by one line. That is what moved the Play
+           button's neighbours by 20px in roughly half the desktop CLS runs: the
+           German subtitle or roster note wrapped a line later once Inter landed.
+           Scaling the local fallback up to Inter's width makes both faces break
+           every block at the same point, so the swap cannot change a line count. */
+        @font-face {
+            font-family:'MG Text Fallback';
+            src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Roboto'), local('Segoe UI');
+            size-adjust: 105.3%;
         }
         .logo-area .h1-sub { display:block; font-family:'Fredoka','MG Sub Fallback',sans-serif; font-weight:600; font-size:clamp(1rem,3.2vw,1.35rem); letter-spacing:.3px; color:#17384c; margin-top:6px; text-wrap:balance; line-height:1.25; }
         /* The metric match holds from 350px up, where every one of the eight
@@ -1224,6 +1255,48 @@
     .content-section { margin-bottom: 6px; }
     .page-wrap { padding-bottom: 84px; }
 }
+
+/* ── No-JavaScript note: the page is readable, only a round needs scripts ── */
+.noscript-note {
+    position: relative;
+    z-index: 2;
+    max-width: 640px;
+    margin: 16px 20px 0;
+    padding: 14px 18px;
+    background: rgba(255,255,255,.88);
+    border: 1px solid #fff;
+    border-radius: 12px;
+    color: #17384c;
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+/* ── Reserved ad slot ─────────────────────────────────────────────────────
+   The box is in the static markup with a fixed height, so a unit that paints
+   late cannot push the content below it down. No unit is placed before
+   AdSense approval; the reservation is what keeps CLS at zero when one is.
+   site-theme.css declares the same reservation for every inner page. */
+.ad-slot {
+    display: block;
+    width: 100%;
+    min-height: 280px;
+    margin: 24px auto;
+    border: 1px dashed rgba(23,56,76,.22);
+    border-radius: 14px;
+    background: rgba(255,255,255,.35);
+}
+.ad-slot-label {
+    display: block;
+    padding: 8px 0;
+    text-align: center;
+    font-size: .66rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #4b6678;
+}
+@media (max-width: 600px) {
+    .ad-slot { min-height: 250px; margin: 18px auto; }
+}
 </style>
 <script type="application/ld+json">
 {
@@ -1340,6 +1413,10 @@
 <script data-goatcounter="https://mindgenie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+
+    <noscript>
+        <p class="noscript-note"><strong>The Genie needs JavaScript to ask its questions</strong>, because every question comes from its server. Everything else on this page — the guide, the category lists, the blog links and the policy pages — reads without it, so you can still use the site as a reference.</p>
+    </noscript>
 
     <div class="stars" id="stars"></div>
     <div class="nebula nebula-1"></div>
@@ -1777,6 +1854,10 @@
             </div>
         </div>
 
+        <aside class="ad-slot" aria-label="Advertisement">
+            <span class="ad-slot-label">Advertisement</span>
+        </aside>
+
         <div class="pre-footer-cta">
             <h3 data-i18n="cta_h">✨ Think you can stump the Genie?</h3>
             <p data-i18n="cta_p">Pick a new character and see if it can read your mind again.</p>
@@ -1811,6 +1892,55 @@
 <p>The five answer buttons carry their own weights rather than counting as yes or no: <strong>Yes</strong> is 1.0, <strong>Probably</strong> is 0.75, <strong>Not sure</strong> is 0.5, <strong>Probably not</strong> is 0.25 and <strong>No</strong> is 0.0. A partial answer never removes a character from contention; it nudges their score. That is why a hesitant round stays open longer than a confident one, and why &ldquo;not sure&rdquo; is a position rather than a skip.</p>
 <p>Three rules decide when the asking stops: at least six questions have been asked, the leader is 0.35 ahead of the runner-up, or fourteen questions are used up. On a roster this size the fourteen-question ceiling ends most rounds, because characters who answer alike stay within a whisker of each other for a long time. That is not the Genie being slow &mdash; it is the cost of identifying one of fifty people with twenty-eight broad questions instead of one of a million with twenty perfect ones.</p>
 <p>The three deep dives below take that machinery apart properly. Start with <a href="https://mindgenieai.xyz/blog/how-20-questions-ai-narrowing-works.html" style="color:var(--gold-dim);font-weight:600;">how the narrowing maths works</a>, then <a href="https://mindgenieai.xyz/blog/why-characters-are-hard-to-guess.html" style="color:var(--gold-dim);font-weight:600;">why some characters resist a guess</a>, and finish with <a href="https://mindgenieai.xyz/blog/probably-vs-dont-know.html" style="color:var(--gold-dim);font-weight:600;">what the middle answers actually do</a>.</p>
+</div>
+
+<div class="section-divider" id="decision-tree"><span>How a Decision-Tree Guessing Algorithm Works</span></div>
+<div class="content-section">
+<h2>Every question is a branch</h2>
+<p>A decision tree is the oldest idea in machine guessing: ask one question that splits the remaining answers into two groups, then ask a different question inside each group. Every question is a branch, every answer is a direction, and every character sits at the end of one path. The Genie does not carry a finished tree with all the paths written out. It builds the path as you play, one split at a time, from fifty character profiles and the twenty-eight traits they hold in common.</p>
+<p>Twenty-eight yes-or-no traits make 268,435,456 possible combinations, so drawing the whole tree in advance would be impossible as well as pointless: any single round follows exactly one branch through it. The working version is greedy. Score the roster against the answers given so far, list the traits nobody has asked about yet, and take the one that divides the current front-runners most evenly. Then repeat, with one candidate fewer in contention after each reply.</p>
+<h2>What &ldquo;divides the field&rdquo; means in numbers</h2>
+<p>A question earns its place only when the replies to it sit close to a fifty-fifty split among the characters still in contention. &ldquo;Is your character an animal?&rdquo; is close to useless when forty of the fifty are human: a No removes almost nobody, and a Yes lands in a tiny corner every time. &ldquo;Does your character wear a mask?&rdquo; is a far better question, because the roster splits near the middle on it. The measure of that improvement — how much a question reduces the uncertainty about the answer — is what the textbooks call information gain.</p>
+<p>A perfect binary split halves the field with every question, and halving fifty candidates needs about <strong>log&#8322;(50) &asymp; 5.6</strong> questions. That is not a coincidence: it is where the six-question floor comes from. The floor exists because a round that stopped earlier would not have enough evidence for a confident name. The fourteen-question ceiling exists for the opposite reason: soft answers such as &ldquo;Probably&rdquo; and &ldquo;Not sure&rdquo; leave several characters close together, and the last eight questions are the budget for pulling them apart.</p>
+<h2>A round traced through the tree</h2>
+<p>Take Batman. <em>Is your character fictional?</em> Yes clears out every real person. <em>Do they have superpowers?</em> No drops the powered half of the roster, including Thor, Goku and Elsa. <em>Do they wear a mask?</em> Yes drops Sherlock Holmes, Walter White and Michael Scott. <em>Are they a hero?</em> Probably keeps Batman on top while leaving room for Iron Man and Spider-Man. Three more questions about the suit, the money and the setting separate those three, and the name arrives around question seven.</p>
+<p>Now run the same tree on a weaker pick. Cleopatra answers Yes to &ldquo;real person&rdquo;, Yes to &ldquo;ruler&rdquo;, No to &ldquo;has powers&rdquo; and Probably to &ldquo;a villain&rdquo; — the same path Abraham Lincoln and Nikola Tesla sit on. No single question drives those three apart, so the round runs to the ceiling and the margin between first and second stays under 0.35 the whole way. That is the honest source of a &ldquo;hard&rdquo; rating: not an obscure character, but a character whose nearest neighbours answer the way they do.</p>
+</div>
+
+<div class="section-divider" id="strategy"><span>Strategy: How to Beat a 20-Questions Game</span></div>
+<div class="content-section">
+<h2>Ten habits that shorten a round</h2>
+<p>You cannot force a wrong guess out of the Genie by being clever, but you can make a round shorter, and you can make a hard pick behave itself. These are the habits that carry the most weight, in the order they matter.</p>
+<ol>
+<li><strong>Fix one version of the character before you start.</strong> Batman, Elsa and Kratos all differ between films, series and games, and the Genie answers about one picture of each. Change your mind halfway and your answers contradict each other.</li>
+<li><strong>Answer for the character, not for the actor.</strong> &ldquo;Is your character real?&rdquo; asks about the character. The person in the film exists; the character does not.</li>
+<li><strong>Use &ldquo;Probably&rdquo; for traits the story itself debates.</strong> Whether a pick is a hero or a villain is the most argued question in the whole roster, and a partial weight costs less than a confident answer you cannot defend.</li>
+<li><strong>Do not lie to steer the round.</strong> A false answer does not confuse the Genie into a different name. It makes your character look like somebody who is not in the roster at all, and the guess gets worse, not better.</li>
+<li><strong>Pick characters with a signature.</strong> A costume, a weapon, a job or a species gives the engine something to ask about. A character defined mainly by temperament gives it almost nothing, because no question asks &ldquo;is your character grumpy?&rdquo;.</li>
+<li><strong>Find the lookalike pair first.</strong> Each character card names its closest neighbour in the trait data. If you know which one the round is circling, the separating question is the one to answer precisely.</li>
+<li><strong>Answer &ldquo;Not sure&rdquo; only when you mean it.</strong> It scores exactly half, so it keeps both sides alive. Used as a way of skipping a question, it simply spends one of the fourteen.</li>
+<li><strong>Stay in one set of terms.</strong> If you call a Jedi a wizard, and then answer &ldquo;wears a costume&rdquo; with film sets in mind, your answers describe two different characters.</li>
+<li><strong>Play the same character twice.</strong> The question count is the score. If a pick takes twelve questions one day and eight the next, the difference is in the answers, not in the engine.</li>
+<li><strong>Expect the ceiling on a hard pick.</strong> A fourteen-question round on Cleopatra or Solid Snake is the engine working as designed, not a fault.</li>
+</ol>
+<p>Two soft rules finish the list. Never answer a question you cannot understand as though you understood it: a middle answer is honest, a random one is noise. And when a round goes badly wrong, use the correction box at the end. It is the one route by which a miss changes the next version of the roster.</p>
+</div>
+
+<div class="section-divider" id="trivia"><span>Character Trivia: The Trait That Gives Each One Away</span></div>
+<div class="content-section">
+<h2>Eight roster characters, in detail</h2>
+<p>Every character in the roster is a set of twenty-eight recorded answers. What follows is the human side of eight of them: the facts a player usually has in mind, and the answer the engine leans on to separate that character from its nearest neighbour. The neighbour is the character whose profile sits closest in the data, and it is the one that decides whether a round ends at question six or runs to question fourteen.</p>
+<div class="faq-list">
+<div class="faq-item"><h3>🦇 Batman</h3><p>Created by Bob Kane and Bill Finger, Batman first appeared in <em>Detective Comics</em> #27 in 1939 and has no superpowers at all: his advantage is money, preparation and a silhouette that reads at a glance. The nearest neighbours here are Sherlock Holmes and Solid Snake, and the question that settles it is the very first one — Holmes is a detective in the real world, so &ldquo;is your character fictional?&rdquo; is a clean Yes for Batman and a clean No for Holmes.</p></div>
+<div class="faq-item"><h3>❄️ Elsa</h3><p>Elsa arrives from <em>Frozen</em> (2013), a story loosely built on Hans Christian Andersen's <em>The Snow Queen</em> from 1844, and rules Arendelle as its queen. Her nearest neighbour in the data is Cinderella, and the separating answer is the power question: a fairy-tale princess without magic and a queen who can freeze a fjord share almost everything else, and the engine needs that one No or Yes to choose between them.</p></div>
+<div class="faq-item"><h3>⚡ Pikachu</h3><p>Pikachu has been the face of Pok&eacute;mon since the first games in 1996: a yellow mouse with red cheeks, a lightning-bolt tail and a cry that survives translation into every language the series has been dubbed into. The nearest neighbour is Goku, because two cheerful, powered, non-human heroes of long-running series answer alike on most traits. Fame and species are the answers that pull them apart.</p></div>
+<div class="faq-item"><h3>🧙 Gandalf</h3><p>Gandalf is not a human wizard but one of the Istari, a spirit sent to Middle-earth in a mortal-seeming body, and he returns as Gandalf the White after the fight with the Balrog. His nearest neighbours are Hermione Granger and Frodo Baggins. Against Hermione the deciding answers are age and species, against Frodo it is power and role: the ring-bearer carries the story, the wizard directs it.</p></div>
+<div class="faq-item"><h3>🔎 Sherlock Holmes</h3><p>Holmes first appeared in <em>A Study in Scarlet</em> in 1887, lives at 221B Baker Street, and never says &ldquo;Elementary, my dear Watson&rdquo; in Conan Doyle's own text — that line comes from later stage and film versions. He is the nearest neighbour of Batman, which is the clearest example in the roster of two characters who differ mainly in one answer: one is invented, the other is not.</p></div>
+<div class="faq-item"><h3>👑 Cleopatra</h3><p>Cleopatra VII was the last active ruler of Ptolemaic Egypt, spoke several languages, allied herself first with Julius Caesar and then with Mark Antony, and died in 30 BC. Her nearest neighbours here are Abraham Lincoln and Nikola Tesla, and that trio is the best illustration of a hard rating: three real people, all rulers or celebrated figures in the popular telling, separated only by era and by what they are famous for.</p></div>
+<div class="faq-item"><h3>🖤 Darth Vader</h3><p>Vader is Anakin Skywalker inside a life-supporting suit, voiced by James Earl Jones and physically played by David Prowse, and the reveal that he is Luke's father comes from <em>The Empire Strikes Back</em> (1980). The suit is also the trait: it makes him a masked, armed, powered figure rather than a pilot in a robe. His nearest neighbours in the data are Thanos and Roy Batty, so the question about being human does most of the work.</p></div>
+<div class="faq-item"><h3>🪓 Kratos</h3><p>Kratos debuted in <em>God of War</em> in 2005 as a Spartan who hunts gods, armed with the Blades of Chaos; the later Norse games give him a beard, a son and the Leviathan Axe. That is why the guide asks you to pick one era before you play: the same character answers differently about family, alliances and weapons across the two. His nearest neighbours are Thor and Maleficent, both of whom are powerful and neither of whom is human.</p></div>
+</div>
+<p>The pattern across all eight is the same. Trivia is what a player knows; traits are what the engine can ask about. A fact that cannot be turned into a yes-or-no split — who voiced a character, which studio owns the rights, what year a film opened — never decides a round. A fact that can be turned into one, such as wearing a mask or having superpowers, decides almost every round.</p>
 </div>
 
 <div id="blog" class="content-section">
@@ -1869,7 +1999,7 @@
 </div>
 
     </div>
-   <p class="last-updated" style="text-align:center;font-size:.8rem;margin:24px 0 0">Last updated: <time datetime="2026-11-27">November 27, 2026</time></p>
+   <p class="last-updated" style="text-align:center;font-size:.8rem;margin:24px 0 0">Last updated: <time datetime="2026-12-12">December 12, 2026</time></p>
 <footer>
   <div class="footer-links">
     <button id="shareBtn" aria-label="Share this game" data-i18n="f_share">📢 Share Game</button>
@@ -1923,6 +2053,19 @@
         let answerPending = false;
         let wakePromiseResolvers = [];
         const ESTIMATED_QUESTIONS = 15;
+
+        // ── NETWORK HELPERS ──
+        /* Every request has a deadline. A server that is waking up, or one that
+           never answers at all, must not leave the player watching a spinner. */
+        const WAKE_WAIT_MS = 25000;   // how long a round waits for a cold server
+        const REQUEST_MS   = 20000;   // one request, from click to answer
+
+        function fetchWithTimeout(url, options, ms) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), ms || REQUEST_MS);
+            return fetch(url, Object.assign({}, options, { signal: ctrl.signal }))
+                .finally(() => clearTimeout(timer));
+        }
 
         // ── i18n core (dictionaries live in /i18n.js) ──
         let LANG = 'en';
@@ -2052,22 +2195,44 @@
         }
 
         function wakeServer() {
-            fetch(`${API_URL}/`)
+            fetchWithTimeout(`${API_URL}/`, {}, 15000)
                 .then(() => {
                     serverReady = true;
                     stopWakeMessageRotation();
                     wakeBannerEl.style.display = 'none';
-                    wakePromiseResolvers.forEach(resolve => resolve());
+                    const waiting = wakePromiseResolvers;
                     wakePromiseResolvers = [];
+                    waiting.forEach(resolve => resolve(true));
                 })
                 .catch(() => {
                     setTimeout(wakeServer, 5000);
                 });
         }
 
-        function waitForServer() {
-            if (serverReady) return Promise.resolve();
-            return new Promise(resolve => wakePromiseResolvers.push(resolve));
+        /* Resolves true when the server answers, and false when the wait runs
+           out. The caller then says so in words and hands the Play button back,
+           instead of leaving a spinner up for a minute. */
+        function waitForServer(ms) {
+            if (serverReady) return Promise.resolve(true);
+            return new Promise(resolve => {
+                const timer = setTimeout(() => resolve(false), ms || WAKE_WAIT_MS);
+                wakePromiseResolvers.push(() => { clearTimeout(timer); resolve(true); });
+            });
+        }
+
+        /* The cold start did not finish in time. Say what is happening, restore
+           the controls, and let the page stay useful while the server wakes. */
+        function showSlowStart() {
+            stopWakeMessageRotation();
+            wakeBannerEl.style.display = 'block';
+            wakeBannerEl.textContent = '⏳ The Genie is still waking. The page and every guide work now; the round can start as soon as the server answers.';
+            setDialogue('The Genie is still waking up. Its server sleeps between visits, so the first round of the day can take up to a minute.<br><br><a href="#play" style="color:#1c63ad;font-weight:700;">Try again</a> &middot; <a href="https://mindgenieai.xyz/how-ai-guessing-games-work.html" style="color:#1c63ad;font-weight:700;">How the Genie works</a>');
+            startBtn.disabled = false;
+            startBtn.textContent = t('play');
+            showPanel('start');
+            const stageEl = document.querySelector('.stage');
+            if (stageEl) stageEl.classList.remove('playing');
+            trackEvent('cold_start_timeout');
         }
 
         setTimeout(() => {
@@ -2080,7 +2245,7 @@
         wakeServer();
 
         setInterval(() => {
-            fetch(`${API_URL}/`).catch(() => {});
+            fetchWithTimeout(`${API_URL}/`, {}, 15000).catch(() => {});
         }, 600000);
 
         // ── GOATCOUNTER VISITOR DISPLAY ──
@@ -2282,11 +2447,17 @@
             if (!serverReady) {
                 wakeBannerEl.style.display = 'block';
                 startWakeMessageRotation();
-                await waitForServer();
+                const ready = await waitForServer(WAKE_WAIT_MS);
+                if (!ready) {
+                    showSlowStart();
+                    return;
+                }
+                stopWakeMessageRotation();
+                wakeBannerEl.style.display = 'none';
             }
 
             try {
-                const res  = await fetch(`${API_URL}/start-game?session_id=${sessionId}&theme=${encodeURIComponent(theme || 'any')}`);
+                const res  = await fetchWithTimeout(`${API_URL}/start-game?session_id=${sessionId}&theme=${encodeURIComponent(theme || 'any')}`, {}, REQUEST_MS);
                 const data = await res.json();
                 if (data.status === "game_started") {
                     currentQuestionId = data.next_question_id;
@@ -2407,11 +2578,11 @@
             }, 250);
 
             try {
-                const res  = await fetch(`${API_URL}/submit-answer`, {
+                const res  = await fetchWithTimeout(`${API_URL}/submit-answer`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ session_id: sessionId, question_id: currentQuestionId, answer_weight: weight })
-                });
+                }, REQUEST_MS);
                 const data = await res.json();
                 stopThinkingRotation();
                 if (data.status === "playing") {
@@ -2701,6 +2872,9 @@
         LANG = langFromQuery() || detectLang();
         if (langFromQuery()) { try { localStorage.setItem('mindgenie_lang', LANG); } catch (e) {} }
         applyLang();
+        /* The text now has its final length in this language, so the block can be
+           shown without any further reflow. */
+        document.documentElement.classList.remove('mg-i18n-pending');
 
         // ── KEYBOARD SUPPORT ──
         document.addEventListener('keydown', (e) => {

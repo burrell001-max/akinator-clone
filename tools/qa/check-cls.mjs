@@ -14,8 +14,9 @@
 
      1b. Ad slot contract: no page carries an ad unit yet, so the guard keeps
         the reservation that makes a future unit safe instead — .ad-slot has a
-        min-height in both stylesheets, no page builds or injects a slot from
-        script, and no page requests a unit.
+        min-height in both stylesheets and in the homepage's own style block,
+        the static slots in the markup are counted, no page builds or injects a
+        slot from script, and no page requests a unit.
 
      2. Measured CLS in headless Chrome: / and one localized view at 360px and
         / at desktop, with the webfonts allowed and once with them blocked.

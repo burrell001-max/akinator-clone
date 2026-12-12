@@ -137,19 +137,21 @@ and with the webfonts blocked.
 Run it with `node tools/qa/check-cls.mjs`; it takes about 40 seconds and needs
 the same Chrome as the other browser checks.
 
-It also guards the ad slot. AdSense is still in review, so no page carries an
-ad container and none may: the check fails if any page contains
-`adsbygoogle.push(`, the `<ins class="adsbygoogle">` markup or `data-ad-slot=`,
-and it fails if a slot is built in script, because an element created at the
-same moment as the ad is laid out after the page has already been laid out
-without it. What it protects instead is the reservation a future unit needs.
-`site-theme.css` (inner pages) and `games/games.css` (the arcade shell) both
-define `.ad-slot` with a 280px reserved height, 250px under 600px; the static
-half asserts that block still reserves at least 200px, and the measured half
+It also guards the ad slot. AdSense is still in review, so no page requests a
+unit and none may: the check fails if any page contains `adsbygoogle.push(`,
+the `<ins class="adsbygoogle">` markup or `data-ad-slot=`, and it fails if a
+slot is built in script, because an element created at the same moment as the
+ad is laid out after the page has already been laid out without it. What it
+protects instead is the reservation a future unit needs. `site-theme.css`
+(inner pages), the homepage's own style block and `games/games.css` (the
+arcade shell) all define `.ad-slot` with a 280px reserved height, 250px under
+600px, and the homepage, the five category pages and the four trust pages
+carry an empty static `.ad-slot` box that the check counts. The static half
+asserts that block still reserves at least 200px, and the measured half
 appends an empty probe `.ad-slot` to `/faq.html` at 360px and 1280px and to
-`/games/sudoku.html` at 360px and reads the box. When a unit is approved the
-slot goes in the static HTML with that class and the height is already there,
-so the ad paint cannot shift the article.
+`/games/sudoku.html` at 360px and reads the box. When a unit is approved it
+goes in one of those static boxes and the height is already there, so the ad
+paint cannot shift the article.
 
 `check-lang.mjs` is the repeatable language test. It reads the same
 dictionaries in a bare sandbox to prove every language has its own hub and
