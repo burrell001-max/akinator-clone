@@ -177,7 +177,7 @@
         body {
             background:
                 radial-gradient(circle at top, #243b72 0%, #171c3b 35%, #10162d 70%, #090d18 100%);
-            font-family: 'Inter', 'MG Text Fallback', sans-serif;
+            font-family: 'Inter', sans-serif;
             color: var(--white);
             min-height: 100vh;
             display: flex;
@@ -1076,7 +1076,7 @@
     
         /* ═══ SKY THEME (Akinator-style layout) — overrides the original dark theme ═══ */
         :root { --white:#17384c; --smoke:#3b6078; --gold:#d98200; --gold-dim:#1c63ad; --glow:#4a8df0; --violet:#2f78d6; }
-        body { background: linear-gradient(180deg,#4f86d8 0%,#8fb0ee 38%,#c9d3fb 72%,#dfe6fb 100%) fixed; font-family:'Inter','MG Text Fallback',sans-serif; color:#17384c; }
+        body { background: linear-gradient(180deg,#4f86d8 0%,#8fb0ee 38%,#c9d3fb 72%,#dfe6fb 100%) fixed; font-family:'Inter',sans-serif; color:#17384c; }
         body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
             background: radial-gradient(120% 55% at 15% 100%, rgba(255,255,255,.35), transparent 60%),
                         radial-gradient(90% 50% at 95% 65%, rgba(122,108,230,.28), transparent 62%); }
@@ -1107,19 +1107,6 @@
             font-family:'MG Sub Fallback';
             src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Roboto'), local('Segoe UI');
             size-adjust: 94%;
-        }
-        /* The body face is measured the same way as the subtitle's. Inter is 5.3%
-           wider than Arial at the same size on Windows (1337px against 1270px for
-           the roster note, measured), so a line that fits in Arial could break in
-           Inter and change its height by one line. That is what moved the Play
-           button's neighbours by 20px in roughly half the desktop CLS runs: the
-           German subtitle or roster note wrapped a line later once Inter landed.
-           Scaling the local fallback up to Inter's width makes both faces break
-           every block at the same point, so the swap cannot change a line count. */
-        @font-face {
-            font-family:'MG Text Fallback';
-            src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Roboto'), local('Segoe UI');
-            size-adjust: 105.3%;
         }
         .logo-area .h1-sub { display:block; font-family:'Fredoka','MG Sub Fallback',sans-serif; font-weight:600; font-size:clamp(1rem,3.2vw,1.35rem); letter-spacing:.3px; color:#17384c; margin-top:6px; text-wrap:balance; line-height:1.25; }
         /* The metric match holds from 350px up, where every one of the eight
@@ -1905,25 +1892,6 @@
 <h2>A round traced through the tree</h2>
 <p>Take Batman. <em>Is your character fictional?</em> Yes clears out every real person. <em>Do they have superpowers?</em> No drops the powered half of the roster, including Thor, Goku and Elsa. <em>Do they wear a mask?</em> Yes drops Sherlock Holmes, Walter White and Michael Scott. <em>Are they a hero?</em> Probably keeps Batman on top while leaving room for Iron Man and Spider-Man. Three more questions about the suit, the money and the setting separate those three, and the name arrives around question seven.</p>
 <p>Now run the same tree on a weaker pick. Cleopatra answers Yes to &ldquo;real person&rdquo;, Yes to &ldquo;ruler&rdquo;, No to &ldquo;has powers&rdquo; and Probably to &ldquo;a villain&rdquo; — the same path Abraham Lincoln and Nikola Tesla sit on. No single question drives those three apart, so the round runs to the ceiling and the margin between first and second stays under 0.35 the whole way. That is the honest source of a &ldquo;hard&rdquo; rating: not an obscure character, but a character whose nearest neighbours answer the way they do.</p>
-</div>
-
-<div class="section-divider" id="strategy"><span>Strategy: How to Beat a 20-Questions Game</span></div>
-<div class="content-section">
-<h2>Ten habits that shorten a round</h2>
-<p>You cannot force a wrong guess out of the Genie by being clever, but you can make a round shorter, and you can make a hard pick behave itself. These are the habits that carry the most weight, in the order they matter.</p>
-<ol>
-<li><strong>Fix one version of the character before you start.</strong> Batman, Elsa and Kratos all differ between films, series and games, and the Genie answers about one picture of each. Change your mind halfway and your answers contradict each other.</li>
-<li><strong>Answer for the character, not for the actor.</strong> &ldquo;Is your character real?&rdquo; asks about the character. The person in the film exists; the character does not.</li>
-<li><strong>Use &ldquo;Probably&rdquo; for traits the story itself debates.</strong> Whether a pick is a hero or a villain is the most argued question in the whole roster, and a partial weight costs less than a confident answer you cannot defend.</li>
-<li><strong>Do not lie to steer the round.</strong> A false answer does not confuse the Genie into a different name. It makes your character look like somebody who is not in the roster at all, and the guess gets worse, not better.</li>
-<li><strong>Pick characters with a signature.</strong> A costume, a weapon, a job or a species gives the engine something to ask about. A character defined mainly by temperament gives it almost nothing, because no question asks &ldquo;is your character grumpy?&rdquo;.</li>
-<li><strong>Find the lookalike pair first.</strong> Each character card names its closest neighbour in the trait data. If you know which one the round is circling, the separating question is the one to answer precisely.</li>
-<li><strong>Answer &ldquo;Not sure&rdquo; only when you mean it.</strong> It scores exactly half, so it keeps both sides alive. Used as a way of skipping a question, it simply spends one of the fourteen.</li>
-<li><strong>Stay in one set of terms.</strong> If you call a Jedi a wizard, and then answer &ldquo;wears a costume&rdquo; with film sets in mind, your answers describe two different characters.</li>
-<li><strong>Play the same character twice.</strong> The question count is the score. If a pick takes twelve questions one day and eight the next, the difference is in the answers, not in the engine.</li>
-<li><strong>Expect the ceiling on a hard pick.</strong> A fourteen-question round on Cleopatra or Solid Snake is the engine working as designed, not a fault.</li>
-</ol>
-<p>Two soft rules finish the list. Never answer a question you cannot understand as though you understood it: a middle answer is honest, a random one is noise. And when a round goes badly wrong, use the correction box at the end. It is the one route by which a miss changes the next version of the roster.</p>
 </div>
 
 <div class="section-divider" id="trivia"><span>Character Trivia: The Trait That Gives Each One Away</span></div>
