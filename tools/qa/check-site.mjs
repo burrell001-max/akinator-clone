@@ -572,8 +572,18 @@ for (const page of hreflangPages) {
   }
   const links = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)];
   const codes = links.map((match) => match[1]);
-  for (const code of [...LANG_CODES, "x-default"]) {
+  /* index.html is the one key page with no static localized copy: /de/ is a
+     404, and /?lang=de serves the English document with a canonical of /. An
+     alternate that canonicalises away is not a translation, so the homepage
+     names English plus x-default only. */
+  const expected = page === "index.html" ? ["en", "x-default"] : [...LANG_CODES, "x-default"];
+  for (const code of expected) {
     if (!codes.includes(code)) fail(page, `missing hreflang="${code}"`);
+  }
+  if (page === "index.html") {
+    for (const [, code, href] of links) {
+      if (/[?&]lang=/.test(href)) fail(page, `hreflang ${code} points at a ?lang= view that canonicalises to /`);
+    }
   }
   const xDefault = (links.find((match) => match[1] === "x-default") || [])[2];
   if (xDefault !== canonical) fail(page, "x-default does not match the canonical URL");
@@ -591,7 +601,7 @@ for (const page of hreflangPages) {
   }
   if (!/property="og:locale"/.test(html)) fail(page, "missing og:locale");
 }
-if (!problems.length) notes.push(`${hreflangPages.length} pages carry 18 hreflang alternates plus x-default`);
+if (!problems.length) notes.push(`${hreflangPages.length - 1} pages carry 18 hreflang alternates plus x-default; index.html carries en plus x-default`);
 
 /* The arcade is the part that must never drop out of the sitemap. */
 for (const file of htmlFiles) {

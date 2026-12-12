@@ -119,8 +119,16 @@ for (const page of pages) {
   const html = await readFile(join(ROOT, page), "utf8");
   const links = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)];
   const codes = links.map((match) => match[1]);
-  for (const code of [...CODES, "x-default"]) {
+  /* The homepage has no static localized copy, so its only honest alternates
+     are English and x-default; a ?lang= view canonicalises back to /. */
+  const expected = page === "index.html" ? ["en", "x-default"] : [...CODES, "x-default"];
+  for (const code of expected) {
     if (!codes.includes(code)) fail(`${page}: missing hreflang="${code}"`);
+  }
+  if (page === "index.html") {
+    for (const [, code, href] of links) {
+      if (/[?&]lang=/.test(href)) fail(`${page}: hreflang ${code} points at a ?lang= view that canonicalises to /`);
+    }
   }
   const canonical = (html.match(/<link rel="canonical" href="([^"]+)">/) || [])[1];
   const xDefault = (links.find((match) => match[1] === "x-default") || [])[2];

@@ -26,43 +26,29 @@
 <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MindGenie AI: Free Character Guessing Game</title>
-    <meta name="description" content="Think of any character and let the Genie guess it. A free 20 questions game covering movie, TV, anime, game and historical characters, with no sign-up.">
+    <meta name="description" content="Think of a famous character and let the Genie guess it. A free 20 questions game with 50 movie, TV, anime, game and history characters, and no sign-up.">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#4f86d8">
     <link rel="canonical" href="https://mindgenieai.xyz/">
+<!-- Home has no static localized copy: /de/ is a 404, and /?lang=de serves the
+     English document with a canonical of /. An alternate that canonicalises
+     away is not a translation, so this page names English and x-default only. -->
 <!-- mg-hreflang:start (generated) -->
-  <link rel="alternate" hreflang="en" href="https://mindgenieai.xyz/?lang=en">
-  <link rel="alternate" hreflang="ar" href="https://mindgenieai.xyz/?lang=ar">
-  <link rel="alternate" hreflang="zh" href="https://mindgenieai.xyz/?lang=zh">
-  <link rel="alternate" hreflang="de" href="https://mindgenieai.xyz/?lang=de">
-  <link rel="alternate" hreflang="es" href="https://mindgenieai.xyz/?lang=es">
-  <link rel="alternate" hreflang="fr" href="https://mindgenieai.xyz/?lang=fr">
-  <link rel="alternate" hreflang="he" href="https://mindgenieai.xyz/?lang=he">
-  <link rel="alternate" hreflang="it" href="https://mindgenieai.xyz/?lang=it">
-  <link rel="alternate" hreflang="ja" href="https://mindgenieai.xyz/?lang=ja">
-  <link rel="alternate" hreflang="ko" href="https://mindgenieai.xyz/?lang=ko">
-  <link rel="alternate" hreflang="nl" href="https://mindgenieai.xyz/?lang=nl">
-  <link rel="alternate" hreflang="pl" href="https://mindgenieai.xyz/?lang=pl">
-  <link rel="alternate" hreflang="pt" href="https://mindgenieai.xyz/?lang=pt">
-  <link rel="alternate" hreflang="ru" href="https://mindgenieai.xyz/?lang=ru">
-  <link rel="alternate" hreflang="tr" href="https://mindgenieai.xyz/?lang=tr">
-  <link rel="alternate" hreflang="id" href="https://mindgenieai.xyz/?lang=id">
-  <link rel="alternate" hreflang="vi" href="https://mindgenieai.xyz/?lang=vi">
-  <link rel="alternate" hreflang="fa" href="https://mindgenieai.xyz/?lang=fa">
+  <link rel="alternate" hreflang="en" href="https://mindgenieai.xyz/">
   <link rel="alternate" hreflang="x-default" href="https://mindgenieai.xyz/">
 <!-- mg-hreflang:end -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MindGenie AI">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="MindGenie AI: Free Character Guessing Game">
-<meta property="og:description" content="Think of any character and let the Genie guess it. A free 20 questions game covering movie, TV, anime, game and historical characters, with no sign-up.">
+<meta property="og:description" content="Think of a famous character and let the Genie guess it. A free 20 questions game with 50 movie, TV, anime, game and history characters, and no sign-up.">
 <meta property="og:url" content="https://mindgenieai.xyz/">
 <meta property="og:image" content="https://mindgenieai.xyz/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MindGenie AI: Free Character Guessing Game">
-<meta name="twitter:description" content="Think of any character and let the Genie guess it. A free 20 questions game covering movie, TV, anime, game and historical characters, with no sign-up.">
+<meta name="twitter:description" content="Think of a famous character and let the Genie guess it. A free 20 questions game with 50 movie, TV, anime, game and history characters, and no sign-up.">
 <meta name="twitter:image" content="https://mindgenieai.xyz/og-image.jpg">
 
     <!-- Favicons -->
@@ -502,6 +488,19 @@
             text-transform: uppercase;
             color: var(--smoke);
             margin-top: 10px;
+        }
+
+        .roster-note {
+            text-align: center;
+            font-size: 0.82rem;
+            line-height: 1.55;
+            color: var(--smoke);
+            margin-top: 14px;
+        }
+        .roster-note a {
+            color: var(--gold);
+            font-weight: 600;
+            white-space: nowrap;
         }
 
         .btn-secondary {
@@ -1284,7 +1283,7 @@
    "name": "What kinds of characters can I think of?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Film, television, anime, video game and historical picks all appear in the roster, and any other character is still worth trying."
+    "text": "Film, television, anime, video game and historical picks all appear in the roster. A character outside the 50 is still worth trying: the Genie will guess the closest match."
    }
   },
   {
@@ -1412,7 +1411,7 @@
             </div>
             <div class="speech-bubble" id="gameBox">
                 <div id="questionNum" class="question-num" style="display:none;" aria-hidden="true"></div>
-                <p id="gameText" aria-live="polite"><strong>Think of a real or fictional character.</strong><br>I'll try to guess who it is.</p>
+                <p id="gameText" aria-live="polite"><strong>Think of a famous character.</strong><br>I'll try to guess who it is.</p>
             </div>
         </div>
 
@@ -1429,6 +1428,7 @@
 
             <button id="startBtn" class="btn-play" data-i18n="play">Play</button>
             <div id="startBtnSub" class="btn-play-sub" data-i18n="sub">Free, no sign-up, about a minute</div>
+            <p class="roster-note"><span data-i18n="rosterNote">The Genie knows 50 popular characters from film, TV, anime, games and history. If your character is not in the roster, it will guess the closest match.</span> <a href="https://mindgenieai.xyz/character-guesser.html" data-i18n="rosterLink">Browse the character list</a></p>
 
             <div id="themeGrid" class="theme-grid" style="display:none;">
                 <button type="button" class="btn-option theme-btn" data-theme="movies"><span class="opt-icon" aria-hidden="true">🎬</span> <span data-i18n="th_movies">Movies</span></button>
@@ -1696,7 +1696,7 @@
             </div>
             <div class="faq-item">
                 <h3 data-i18n="faqQ7">What kinds of characters can I think of?</h3>
-                <p data-i18n="faqA7">Film, television, anime, video game and historical picks all appear in the roster, and any other character is still worth trying.</p>
+                <p data-i18n="faqA7">Film, television, anime, video game and historical picks all appear in the roster. A character outside the 50 is still worth trying: the Genie will guess the closest match.</p>
             </div>
             <div class="faq-item">
                 <h3 data-i18n="faqQ8">What happens if the Genie guesses wrong?</h3>
@@ -1731,7 +1731,7 @@
 
         <div class="section-divider" id="about"><span data-i18n="aboutTitle">About MindGenie, the Free AI Character Guessing Game</span></div>
         <div class="content-section">
-            <p data-i18n="aboutP1">MindGenie AI is a free browser-based AI guessing game and mind reader inspired by classic "20 questions" style games. Think of any character — real, fictional, historical, or from pop culture — and the Genie will ask you a short series of simple yes-or-no style questions to work out who you're thinking of.</p>
+            <p data-i18n="aboutP1">MindGenie AI is a free browser-based AI guessing game and mind reader inspired by classic "20 questions" style games. Think of a famous character — real, fictional, historical, or from pop culture — and the Genie will ask you a short series of simple yes-or-no style questions to work out who you're thinking of.</p>
             <p data-i18n="aboutP2">Under the hood, each answer narrows down a large pool of possible characters by comparing the traits you've confirmed or ruled out against traits already known about fifty characters. The more distinctive a character is — a unique power, a rare job, a specific era — the fewer questions it usually takes. Characters who share a lot of traits with someone more famous, like a supporting cast member or a minor villain, tend to take longer and occasionally stump the Genie entirely.</p>
             <p data-i18n="aboutP3">When you rate a guess as right or wrong, that rating is saved as an anonymous statistic. We review these stats to see which characters are guessed easily and which stump the Genie, and use them to decide which characters and questions to add or improve in future updates.</p>
             <p data-i18n-html="aboutP4">No account, download, or payment is required — just open the page and start playing. <a href="https://mindgenieai.xyz/about.html" style="color:var(--gold-dim);">Read more about how the Genie works &rarr;</a></p>
@@ -1740,7 +1740,7 @@
         <div class="section-divider" id="how-to-play"><span data-i18n="htpTitle">How to Play the Character Guessing Game</span></div>
         <div class="content-section">
             <ol>
-                <li data-i18n="htpStep1">Think of any character — a person, fictional hero, villain, celebrity, or historical figure — and hold them firmly in mind before you start.</li>
+                <li data-i18n="htpStep1">Think of a famous character — a person, fictional hero, villain, celebrity, or historical figure — and hold them firmly in mind before you start.</li>
                 <li data-i18n="htpStep2">Click "Start Playing" to begin a new round.</li>
                 <li data-i18n="htpStep3">Answer each question with Yes, No, Probably, Probably not, or I'm not sure, based only on what's actually true of the character you're thinking of.</li>
                 <li data-i18n="htpStep4">After a series of questions — usually 6 to 14 — the Genie reveals who it thinks you were picturing.</li>

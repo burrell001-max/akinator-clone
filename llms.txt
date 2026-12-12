@@ -1,12 +1,13 @@
 # MindGenie AI
 
-> MindGenie AI is a free, browser-based character guessing game. Think of any character — from movies, TV, anime, books, video games, or history — and the AI Genie asks a short series of yes-or-no style questions to guess who you're thinking of.
+> MindGenie AI is a free, browser-based character guessing game. Think of a famous character — from movies, TV, anime, books, video games, or history — and the AI Genie asks a short series of yes-or-no style questions to guess who you're thinking of. The Genie knows 50 popular characters; if yours is not in the roster, it guesses the closest match.
 
 ## Key facts
 - Free to play, no account or signup required
 - Runs entirely in the browser, works on desktop and mobile
 - Typically asks 6–14 questions per round
-- Covers characters from movies, TV, anime, video games, books, and history
+- Knows a roster of 50 characters from movies, TV, anime, video games, books, and history
+- If your character is not in the roster, the Genie guesses the closest match
 
 ## Pages
 - [Home / Play](https://mindgenieai.xyz/): The game itself, plus FAQ, About, and How to Play sections
