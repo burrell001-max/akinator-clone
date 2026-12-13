@@ -10,26 +10,25 @@
    copy. The copy passes as committed, then fails twice: once with the whole
    tag removed and once with only data-en-note removed.
 
-   The copy carries .git as well. check-content.mjs derives each sitemap
-   <lastmod> from the commit that last touched the page and fails when it has
-   no history to read, so a copy without .git would report a second, unrelated
-   problem on every case.
+   The tag is found by pattern, not by text: a ?v= bump is a normal change and
+   must not break this test.
 
-   Nothing is written inside the repository, and the temp folder is deleted on
-   the way out, including when a case fails. The pass/fail line printed here is
-   the console output of check-site.mjs, so the test also proves the message a
-   developer will read is the one that names the page and the tag.
+   The copy is a plain export. It carries no .git, and the child run gets CI
+   taken out of its environment, because check-content.mjs needs commit history
+   for the sitemap <lastmod> half and fails in CI when the history is missing.
+   That half runs on the real checkout in the step above; here it would add a
+   second, unrelated problem to every case, and copying .git made one run read
+   the whole history per page. An export keeps the test to a few seconds.
 */
 
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { ROOT } from "./lib.mjs";
 
 const PAGE = "faq.html";
-const TAG = '<script src="/en-note.js?v=2" data-en-note></script>';
+const TAG = /<script src="\/en-note\.js\?v=\d+" data-en-note><\/script>/;
 
 const problems = [];
 const scratch = await mkdtemp(join(tmpdir(), "mg-note-guard-"));
@@ -37,8 +36,11 @@ const scratch = await mkdtemp(join(tmpdir(), "mg-note-guard-"));
 /* The copy's own tools are run, so tools/qa/lib.mjs resolves ROOT to the copy
    and the repository is never read by the check under test. */
 function runCheckSite() {
+  const env = { ...process.env };
+  delete env.CI;
   const result = spawnSync(process.execPath, [join(scratch, "tools", "qa", "check-site.mjs")], {
     cwd: scratch,
+    env,
     encoding: "utf8",
     timeout: 300000
   });
@@ -56,22 +58,19 @@ try {
     throw new Error(`refusing to copy the site into ${scratch}: not under ${tmpdir()}`);
   }
 
-  if (!existsSync(join(ROOT, ".git"))) {
-    throw new Error(`no .git in ${ROOT}; run this test from a git clone, because check-content.mjs compares the sitemap dates with the commit history`);
-  }
-
   await cp(ROOT, scratch, {
     recursive: true,
     filter: (source) => {
       const name = source.replace(/\\/g, "/").split("/").pop();
-      return name !== "node_modules" && name !== ".shots";
+      return name !== ".git" && name !== "node_modules" && name !== ".shots";
     }
   });
 
   const pagePath = join(scratch, PAGE);
   const original = await readFile(pagePath, "utf8");
-  if (!original.includes(TAG)) {
-    throw new Error(`${PAGE} no longer carries ${TAG}, so this test has no tag to break`);
+  const tag = (original.match(TAG) || [])[0];
+  if (!tag) {
+    throw new Error(`${PAGE} carries no ${TAG} tag, so this test has no tag to break`);
   }
 
   const cases = [
@@ -83,13 +82,13 @@ try {
     },
     {
       label: "a page without the en-note.js tag fails",
-      html: original.replace(TAG, ""),
+      html: original.replace(tag, ""),
       status: 1,
       reason: `${PAGE}: no en-note.js tag, so a visitor in another language is not told the page is in English`
     },
     {
       label: "a tag without data-en-note fails",
-      html: original.replace(" data-en-note", ""),
+      html: original.replace(tag, tag.replace(" data-en-note", "")),
       status: 1,
       reason: `${PAGE}: loads en-note.js without data-en-note, so it writes no note`
     }
