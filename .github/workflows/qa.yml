@@ -44,8 +44,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Internal links, ids, scripts, category pages, sitemap, social cards
+      - name: Internal links, ids, scripts, en-note check, canonicals, category pages, sitemap, social cards
         run: node tools/qa/check-site.mjs
+      - name: The en-note check fails when a page drops the tag
+        # Negative test for the English-only note guard. It copies the site to
+        # the runner's temp folder, breaks the tag on one page and expects
+        # check-site.mjs to fail with the reason, so a guard that stopped
+        # firing is caught here instead of on a page that ships untold.
+        # Nothing is written to the checkout; `git diff` stays clean.
+        run: node tools/qa/check-note-negative.mjs
       - name: Thin pages, duplicate content and sitemap lastmod
         # Also folded into check-site.mjs; this step names the failure when the
         # content rules break, so a 145-word page cannot ship again. The lastmod
