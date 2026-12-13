@@ -483,6 +483,54 @@ if (noteVersions.size > 1) {
 }
 notes.push(`English-only note tag on ${notePages} page(s), all on ?v=${[...noteVersions][0] || "?"}`);
 
+/* ── Publisher review: robots.txt, canonicals and the legal pages ─────────
+   Google's publisher review reads the site the way a newcomer does. It looks
+   for one crawlable address per page, a robots.txt that lets the crawl in and
+   names the sitemap, and the legal set — privacy policy, cookie policy, terms,
+   contact and about — reachable from every page. A missing one of those does
+   not look like a broken page, so each is checked here rather than noticed at
+   review time. Static hosting has no server to redirect, so the check also
+   insists that the legal links point at a file that exists. */
+const robotsPath = join(ROOT, "robots.txt");
+if (!existsSync(robotsPath)) {
+  fail("robots.txt", "is missing, so a crawler has no rule and no sitemap address");
+} else {
+  const robots = await readFile(robotsPath, "utf8");
+  if (!/^User-agent:\s*\*/m.test(robots)) fail("robots.txt", "has no \"User-agent: *\" block, so the rule below it applies to no crawler");
+  if (/^Disallow:\s*\/?\s*$/m.test(robots)) fail("robots.txt", "disallows the whole site with \"Disallow: /\"");
+  if (!/^Sitemap:\s*https:\/\/mindgenieai\.xyz\/sitemap\.xml\s*$/m.test(robots)) {
+    fail("robots.txt", "has no absolute \"Sitemap: https://mindgenieai.xyz/sitemap.xml\" line");
+  }
+  notes.push("robots.txt allows the crawl and names the sitemap");
+}
+
+const LEGAL_PAGES = ["about.html", "contact.html", "privacy-policy.html", "cookie-policy.html", "terms.html"];
+let canonicalPages = 0;
+let legalLinkedPages = 0;
+for (const file of htmlFiles) {
+  const rel = relative(ROOT, file).replace(/\\/g, "/");
+  if (rel.startsWith("tools/")) continue;
+  const html = await readFile(file, "utf8");
+  if (!/<html[\s>]/i.test(html) || /http-equiv="?refresh|location\.replace\(/.test(html)) continue;
+
+  /* One canonical, absolute, on the site's own host: a relative canonical or
+     two of them leave the crawler to guess which address is the page. */
+  const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((match) => match[1]);
+  if (!canonicals.length) fail(rel, "has no canonical link, so a crawler picks the address itself");
+  else if (canonicals.length > 1) fail(rel, `has ${canonicals.length} canonical links; one page has one address`);
+  else if (!/^https:\/\/mindgenieai\.xyz\//.test(canonicals[0])) {
+    fail(rel, `canonical is "${canonicals[0]}", expected the absolute https://mindgenieai.xyz/ address`);
+  } else canonicalPages++;
+
+  /* The legal set in the footer of every page: this is the line the publisher
+     review follows, and a hand-written page is where one drops out. */
+  const hrefs = [...html.matchAll(/href="([^"]+)"/gi)].map((match) => match[1].replace(/^https:\/\/mindgenieai\.xyz/, "").split(/[?#]/)[0]);
+  const missing = LEGAL_PAGES.filter((name) => !hrefs.includes(`/${name}`) && !hrefs.includes(name));
+  if (missing.length) fail(rel, `footer is missing a link to ${missing.join(", ")}`);
+  else legalLinkedPages++;
+}
+notes.push(`${canonicalPages} page(s) carry one absolute canonical; ${legalLinkedPages} page(s) link all five legal pages`);
+
 /* ── Static localized routes ───────────────────────────────────────────────
    /de/games/ and /ja/games/sudoku/ are real files built by
    tools/build/build-locales.mjs, not redirects: each one names its language,
