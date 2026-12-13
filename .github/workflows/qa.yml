@@ -53,6 +53,14 @@ jobs:
         # firing is caught here instead of on a page that ships untold.
         # Nothing is written to the checkout; `git diff` stays clean.
         run: node tools/qa/check-note-negative.mjs
+      - name: The pageview tag fails when a page stops counting
+        # Negative test for the GoatCounter guard. It copies the site to the
+        # runner's temp folder and breaks the tag on four pages: one without
+        # the tag, one counting on another account, one with two tags and one
+        # loading another loader. The guard must name exactly those four pages,
+        # so a check that no longer fires fails here instead of on a page that
+        # ships and counts nothing. Nothing is written to the checkout.
+        run: node tools/qa/check-pageview-negative.mjs
       - name: Thin pages, duplicate content and sitemap lastmod
         # Also folded into check-site.mjs; this step names the failure when the
         # content rules break, so a 145-word page cannot ship again. The lastmod
