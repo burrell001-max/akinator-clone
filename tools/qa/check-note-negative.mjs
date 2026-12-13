@@ -10,6 +10,11 @@
    copy. The copy passes as committed, then fails twice: once with the whole
    tag removed and once with only data-en-note removed.
 
+   The copy carries .git as well. check-content.mjs derives each sitemap
+   <lastmod> from the commit that last touched the page and fails when it has
+   no history to read, so a copy without .git would report a second, unrelated
+   problem on every case.
+
    Nothing is written inside the repository, and the temp folder is deleted on
    the way out, including when a case fails. The pass/fail line printed here is
    the console output of check-site.mjs, so the test also proves the message a
@@ -17,6 +22,7 @@
 */
 
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -50,11 +56,15 @@ try {
     throw new Error(`refusing to copy the site into ${scratch}: not under ${tmpdir()}`);
   }
 
+  if (!existsSync(join(ROOT, ".git"))) {
+    throw new Error(`no .git in ${ROOT}; run this test from a git clone, because check-content.mjs compares the sitemap dates with the commit history`);
+  }
+
   await cp(ROOT, scratch, {
     recursive: true,
     filter: (source) => {
       const name = source.replace(/\\/g, "/").split("/").pop();
-      return name !== ".git" && name !== "node_modules" && name !== ".shots";
+      return name !== "node_modules" && name !== ".shots";
     }
   });
 
@@ -100,7 +110,7 @@ try {
         continue;
       }
       if (lines.length !== 1) {
-        problems.push(`${testCase.label}: the removed tag is the only fault in the copy, but check-site.mjs reported ${lines.length} problems`);
+        problems.push(`${testCase.label}: the removed tag is the only fault in the copy, but check-site.mjs reported ${lines.length} problems\n    ${lines.join("\n    ")}`);
         continue;
       }
     } else if (lines.length) {
