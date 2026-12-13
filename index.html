@@ -1881,26 +1881,6 @@
 <p>The three deep dives below take that machinery apart properly. Start with <a href="https://mindgenieai.xyz/blog/how-20-questions-ai-narrowing-works.html" style="color:var(--gold-dim);font-weight:600;">how the narrowing maths works</a>, then <a href="https://mindgenieai.xyz/blog/why-characters-are-hard-to-guess.html" style="color:var(--gold-dim);font-weight:600;">why some characters resist a guess</a>, and finish with <a href="https://mindgenieai.xyz/blog/probably-vs-dont-know.html" style="color:var(--gold-dim);font-weight:600;">what the middle answers actually do</a>.</p>
 </div>
 
-<div class="section-divider" id="decision-tree"><span>How a Decision-Tree Guessing Algorithm Works</span></div>
-<div class="content-section">
-<h2>Every question is a branch</h2>
-<p>A decision tree is the oldest idea in machine guessing: ask one question that splits the remaining answers into two groups, then ask a different question inside each group. Every question is a branch, every answer is a direction, and every character sits at the end of one path. The Genie does not carry a finished tree with all the paths written out. It builds the path as you play, one split at a time, from the character profiles and the twenty-eight traits they hold in common.</p>
-<p>Twenty-eight yes-or-no traits make 268,435,456 possible combinations, so drawing the whole tree in advance would be impossible as well as pointless: any single round follows exactly one branch through it. The working version is greedy. Score the roster against the answers given so far, list the traits nobody has asked about yet, and take the one that divides the current front-runners most evenly. Then repeat, with one candidate fewer in contention after each reply.</p>
-<h2>What &ldquo;divides the field&rdquo; means</h2>
-<p>A question earns its place only when the replies to it sit close to a fifty-fifty split among the characters still in contention. &ldquo;Does your character wear a mask?&rdquo; is worth asking, because the roster splits near the middle on it. &ldquo;Is your character an animal?&rdquo; is close to useless when most of the roster is human: a No removes almost nobody.</p>
-<p>This engine ranks the unasked questions by the weighted variance of their answers across the characters still plausible. That is a cheap stand-in for the textbook measure, information gain, and the blog post on narrowing explains why the simpler one is enough. A perfect split halves the field, and halving 50 candidates needs about <strong>log&#8322;(50) &asymp; 5.6</strong> questions, which is where the six-question floor comes from. The fourteen-question ceiling covers the other case: soft answers leave several characters close together, and the last questions are the budget for pulling them apart.</p>
-<h2>A round traced through the tree</h2>
-<p>Take Batman. <em>Is your character fictional?</em> Yes clears out every real person. <em>Do they have superpowers?</em> No drops the powered half of the roster, including Thor, Goku and Elsa. <em>Do they wear a mask?</em> Yes drops Sherlock Holmes, Walter White and Michael Scott. <em>Are they a hero?</em> Probably keeps Batman on top while leaving room for Iron Man and Spider-Man. Three more questions about the suit, the money and the setting separate those three, and the name arrives around question seven.</p>
-<p>Now run the same tree on a weaker pick. Cleopatra answers Yes to &ldquo;real person&rdquo;, Yes to &ldquo;ruler&rdquo;, No to &ldquo;has powers&rdquo; and Probably to &ldquo;a villain&rdquo; — the same path Abraham Lincoln and Nikola Tesla sit on. No single question drives those three apart, so the round runs to the ceiling and the margin between first and second stays under 0.35 the whole way. That is the honest source of a &ldquo;hard&rdquo; rating: not an obscure character, but a character whose nearest neighbours answer the way they do.</p>
-</div>
-
-<div class="section-divider" id="trivia"><span>Character Trivia: The Trait That Gives Each One Away</span></div>
-<div class="content-section">
-<h2>Trivia is what a player knows, questions are what the engine can ask</h2>
-<p>Every character in the roster is a set of twenty-eight recorded answers. The human side of each pick — who created it, when it first appeared, what the story argues about, and the trait that separates it from its nearest neighbour — sits on the category page it belongs to, one entry per character: <a href="https://mindgenieai.xyz/movies.html" style="color:var(--gold-dim);font-weight:600;">film</a>, <a href="https://mindgenieai.xyz/tv-shows.html" style="color:var(--gold-dim);font-weight:600;">television</a>, <a href="https://mindgenieai.xyz/anime.html" style="color:var(--gold-dim);font-weight:600;">anime</a>, <a href="https://mindgenieai.xyz/video-games.html" style="color:var(--gold-dim);font-weight:600;">games</a> and <a href="https://mindgenieai.xyz/history.html" style="color:var(--gold-dim);font-weight:600;">history</a>.</p>
-<p>The rule that matters inside a round is narrower. A fact that cannot become a yes-or-no split — who voiced a character, which studio owns the rights, what year a film opened — never decides a round. A fact that can become one, such as wearing a mask or having powers, decides almost every round. Read the trivia before you play, then answer only what the question actually asks.</p>
-</div>
-
 <div id="blog" class="content-section">
 <h2 data-i18n="blogTitle">From the Blog</h2>
 <div class="featured-grid">
@@ -1957,7 +1937,7 @@
 </div>
 
     </div>
-   <p class="last-updated" style="text-align:center;font-size:.8rem;margin:24px 0 0">Last updated: <time datetime="2026-12-12">December 12, 2026</time></p>
+   <p class="last-updated" style="text-align:center;font-size:.8rem;margin:24px 0 0">Last updated: <time datetime="2026-12-13">December 13, 2026</time></p>
 <footer>
   <div class="footer-links">
     <button id="shareBtn" aria-label="Share this game" data-i18n="f_share">📢 Share Game</button>
