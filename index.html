@@ -1258,6 +1258,16 @@
     line-height: 1.6;
 }
 
+/* ── English-only prose ──────────────────────────────────────────────────
+   This block has no dictionary entry, so a visitor reading the page in another
+   language would meet English in the middle of it. applyLang() sets <html lang>
+   before anything is painted, so the rule follows the chosen language without a
+   second script. The text stays in the markup for English readers and for the
+   page's own claim to be a guide.
+   tools/qa/check-cls.mjs keeps the game blocks stable; this rule only removes a
+   section, which does not move anything above it. */
+html:not([lang="en"]) .mg-en-only { display: none; }
+
 /* ── Reserved ad slot ─────────────────────────────────────────────────────
    The box is in the static markup with a fixed height, so a unit that paints
    late cannot push the content below it down. No unit is placed before
@@ -1873,7 +1883,7 @@
 </div>
 </div>
 
-<div id="how-it-works" class="content-section">
+<div id="how-it-works" class="content-section mg-en-only">
 <h2>How the Genie Narrows Fifty Characters Down to One</h2>
 <p>There is no fixed script of questions and no lookup table of answers. Every character in the roster carries the same twenty-eight traits &mdash; fictional or real, human or not, powered, masked, armed, royal, animated, academic &mdash; and every answer you give is stored as a number between zero and one. The engine scores all fifty characters against those numbers, asks whichever unasked question best separates the current leaders, and repeats.</p>
 <p>The five answer buttons carry their own weights rather than counting as yes or no: <strong>Yes</strong> is 1.0, <strong>Probably</strong> is 0.75, <strong>Not sure</strong> is 0.5, <strong>Probably not</strong> is 0.25 and <strong>No</strong> is 0.0. A partial answer never removes a character from contention; it nudges their score. That is why a hesitant round stays open longer than a confident one, and why &ldquo;not sure&rdquo; is a position rather than a skip.</p>
