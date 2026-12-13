@@ -412,6 +412,77 @@ for (const file of htmlFiles) {
 }
 notes.push(`GoatCounter tag on ${countedPages} page(s)`);
 
+/* ── The English-only note ────────────────────────────────────────────────
+   The guides, the blog, the character pages, the English landing pages and the
+   legal pages are written in English only. A visitor who picked German on the
+   homepage and then opens one of them from search meets English with no
+   warning, so each of those pages loads /en-note.js with data-en-note, and the
+   file writes the sentence in the visitor's language.
+
+   Nothing else on such a page looks wrong when the tag is forgotten, so it is
+   checked here. The tag has to be:
+     - present, exactly once;
+     - carrying data-en-note (without it the file only defines the sentences);
+     - naming a ?v= version, because the file changes and a returning visitor
+       would otherwise keep the cached copy;
+     - after the </h1>, because the synchronous script writes the note under the
+       heading and there is no heading to find before it.
+   The version is the same on every page: one page left on an older ?v= serves
+   stale JavaScript that may no longer match the others.
+
+   Pages that carry no note on purpose: the homepage (it prints the sentences
+   itself from its own dictionary), the arcade pages under /games/ and the
+   static localized copies under /<lang>/, which are translated, the 404 page
+   and the redirect aliases. */
+const localizableDirs = LANG_CODES.filter((code) => code !== "en");
+const localizedDir = new RegExp(`^(${localizableDirs.join("|")})/`);
+const noteVersions = new Set();
+let notePages = 0;
+for (const file of htmlFiles) {
+  const rel = relative(ROOT, file).replace(/\\/g, "/");
+  if (rel.startsWith("tools/")) continue;
+  const html = await readFile(file, "utf8");
+  if (!/<html[\s>]/i.test(html) || /http-equiv="?refresh|location\.replace\(/.test(html)) continue;
+  if (rel === "index.html" || rel === "404.html" || rel.startsWith("games/") || localizedDir.test(rel)) continue;
+
+  const tags = [...html.matchAll(/<script\b[^>]*>/gi)]
+    .map((match) => match[0])
+    .filter((tag) => attr(tag, "src").startsWith("/en-note.js"));
+  if (!tags.length) {
+    fail(rel, "no en-note.js tag, so a visitor in another language is not told the page is in English");
+    continue;
+  }
+  if (tags.length > 1) {
+    fail(rel, `has ${tags.length} en-note.js tags; one page loads the file once`);
+    continue;
+  }
+  const tag = tags[0];
+  const src = attr(tag, "src");
+  if (!/\bdata-en-note\b/i.test(tag)) {
+    fail(rel, "loads en-note.js without data-en-note, so it writes no note");
+    continue;
+  }
+  const version = (src.match(/^\/en-note\.js\?v=(\d+)$/) || [])[1];
+  if (!version) {
+    fail(rel, `the note tag loads "${src}", expected /en-note.js?v=<number> so browsers do not keep an old copy`);
+    continue;
+  }
+  noteVersions.add(version);
+  if (!/<h1[\s>]/i.test(html)) {
+    fail(rel, "has no h1, so the note has no heading to sit under");
+    continue;
+  }
+  if (html.indexOf(tag) < html.search(/<\/h1>/i)) {
+    fail(rel, "loads the note before its </h1>, so the heading is not there yet");
+    continue;
+  }
+  notePages++;
+}
+if (noteVersions.size > 1) {
+  fail("en-note.js", `the note tag is pinned to ${[...noteVersions].map((v) => `?v=${v}`).join(" and ")}; every page must name the same version`);
+}
+notes.push(`English-only note tag on ${notePages} page(s), all on ?v=${[...noteVersions][0] || "?"}`);
+
 /* ── Static localized routes ───────────────────────────────────────────────
    /de/games/ and /ja/games/sudoku/ are real files built by
    tools/build/build-locales.mjs, not redirects: each one names its language,
