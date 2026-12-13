@@ -1268,6 +1268,11 @@
    section, which does not move anything above it. */
 html:not([lang="en"]) .mg-en-only { display: none; }
 
+/* The cards above and below lead to English pages, so the note that says so
+   is shown only to visitors reading the page in another language. */
+.en-note { font-size:.82rem; color:var(--smoke); margin:6px 0 12px; }
+html[lang="en"] .mg-not-en { display: none; }
+
 /* ── Reserved ad slot ─────────────────────────────────────────────────────
    The box is in the static markup with a fixed height, so a unit that paints
    late cannot push the content below it down. No unit is placed before
@@ -1827,6 +1832,7 @@ html:not([lang="en"]) .mg-en-only { display: none; }
         <div class="section-divider" id="categories"><span data-i18n="catsTitle">Character Categories</span></div>
         <div class="content-section">
             <p data-i18n="catsIntro">Not sure who to think of? The character guesser covers movies, TV, anime, video games and history. Each category below has its own page with character ideas split into Easy, Medium, and Hard difficulty, plus a few individual character guides explaining why the Genie finds them easy or tricky to guess.</p>
+            <p class="en-note mg-not-en" data-i18n="enOnlyNote">These guides and posts are in English.</p>
             <div class="featured-grid">
                 <a href="https://mindgenieai.xyz/movies.html" class="store-card">
                     <h3 data-i18n="catMovieH">🎬 Movie Characters</h3>
@@ -1893,6 +1899,7 @@ html:not([lang="en"]) .mg-en-only { display: none; }
 
 <div id="blog" class="content-section">
 <h2 data-i18n="blogTitle">From the Blog</h2>
+<p class="en-note mg-not-en" data-i18n="enOnlyNote">These guides and posts are in English.</p>
 <div class="featured-grid">
 <a href="https://mindgenieai.xyz/blog/how-to-get-better-at-puzzle-games.html" class="store-card">
 <h3 data-i18n="blogCard1H">🧩 How to Get Better at Puzzle Games</h3>
@@ -1972,7 +1979,7 @@ html:not([lang="en"]) .mg-en-only { display: none; }
 <script src="/langs.js"></script>
 <script src="/i18n.js?v=3"></script>
 <script src="/faq-i18n.js"></script>
-<script src="/home-i18n.js"></script>
+<script src="/home-i18n.js?v=2"></script>
     <script src="/games/i18n-slugs.js"></script>
     <script src="/games/i18n-data-a.js"></script>
     <script src="/games/i18n-data-b.js"></script>
