@@ -80,16 +80,19 @@ window.EN_ONLY_NOTE = {
     return "";
   }
 
+  /* An explicit choice is final, English included: a visitor who picked English
+     on the home page is not overruled by a German browser. Only when there is
+     no choice at all does the browser language decide. */
   function language() {
     var query = fromQuery();
-    if (NOTE[query] && query !== "en") return query;
+    if (NOTE[query]) return query;
     var saved = fromStorage();
-    if (NOTE[saved] && saved !== "en") return saved;
+    if (NOTE[saved]) return saved;
     return fromBrowser();
   }
 
   var code = language();
-  if (!code) return;
+  if (!code || code === "en") return;
 
   var heading = document.querySelector("article h1, main h1, h1");
   if (!heading) return;
