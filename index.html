@@ -1479,7 +1479,7 @@
             </div>
         </div>
 
-        <div id="wakeBanner" class="wake-banner" role="status" style="margin-top:16px;">
+        <div id="wakeBanner" class="wake-banner" role="status" style="margin-top:16px;" data-i18n="wake">
             &#9203; Preparing the Genie... this only happens the first time today.
         </div>
 
@@ -1980,7 +1980,7 @@
 
     <script src="/track.js"></script>
 <script src="/langs.js"></script>
-<script src="/i18n.js"></script>
+<script src="/i18n.js?v=3"></script>
 <script src="/faq-i18n.js"></script>
 <script src="/home-i18n.js"></script>
     <script src="/games/i18n-slugs.js"></script>
@@ -2128,36 +2128,32 @@
             stickyPlayBar.classList.toggle('visible', panel !== 'start');
         }
 
-        // ── WAKE-UP EXPERIENCE ──
-        const wakeMessages = [
-            "⏳ Preparing the Genie... this only happens the first time today.",
-            "✨ Opening the ancient library...",
-            "🔮 Searching fifty characters...",
-            "👁 Almost ready..."
-        ];
-        let wakeMsgIndex = 0;
-        let wakeMsgInterval = null;
-
-        function startWakeMessageRotation() {
-            wakeMsgIndex = 0;
-            wakeBannerEl.textContent = wakeMessages[0];
-            clearInterval(wakeMsgInterval);
-            wakeMsgInterval = setInterval(() => {
-                wakeMsgIndex = (wakeMsgIndex + 1) % wakeMessages.length;
-                wakeBannerEl.textContent = wakeMessages[wakeMsgIndex];
-            }, 2000);
+        // ── WAKE-UP BANNER ──
+        /* One line, taken from the dictionary, so it reads in the visitor's
+           language. The key is kept so a language switch mid-wait rewrites the
+           line the visitor is actually looking at. */
+        let wakeBannerKey = 'wake';
+        /* The 25-second message, built from the dictionary: the sentence and both
+           link labels read in the visitor's language, the URLs do not move. */
+        let slowStartShown = false;
+        function slowStartMessage() {
+            return t('wakeSlowMsg') + '<br><br><a href="#play" style="color:#1c63ad;font-weight:700;">' + t('tryAgain') + '</a> &middot; <a href="https://mindgenieai.xyz/how-ai-guessing-games-work.html" style="color:#1c63ad;font-weight:700;">' + t('wakeHow') + '</a>';
         }
-        function stopWakeMessageRotation() {
-            clearInterval(wakeMsgInterval);
-            wakeMsgInterval = null;
+        function showWakeBanner(key) {
+            wakeBannerKey = key;
+            wakeBannerEl.textContent = t(key);
+            wakeBannerEl.style.display = 'block';
+        }
+        function hideWakeBanner() {
+            wakeBannerKey = 'wake';
+            wakeBannerEl.style.display = 'none';
         }
 
         function wakeServer() {
             fetchWithTimeout(`${API_URL}/`, {}, 15000)
                 .then(() => {
                     serverReady = true;
-                    stopWakeMessageRotation();
-                    wakeBannerEl.style.display = 'none';
+                    hideWakeBanner();
                     const waiting = wakePromiseResolvers;
                     wakePromiseResolvers = [];
                     waiting.forEach(resolve => resolve(true));
@@ -2181,10 +2177,9 @@
         /* The cold start did not finish in time. Say what is happening, restore
            the controls, and let the page stay useful while the server wakes. */
         function showSlowStart() {
-            stopWakeMessageRotation();
-            wakeBannerEl.style.display = 'block';
-            wakeBannerEl.textContent = '⏳ The Genie is still waking. The page and every guide work now; the round can start as soon as the server answers.';
-            setDialogue('The Genie is still waking up. Its server sleeps between visits, so the first round of the day can take up to a minute.<br><br><a href="#play" style="color:#1c63ad;font-weight:700;">Try again</a> &middot; <a href="https://mindgenieai.xyz/how-ai-guessing-games-work.html" style="color:#1c63ad;font-weight:700;">How the Genie works</a>');
+            slowStartShown = true;
+            showWakeBanner('wakeSlow');
+            setDialogue(slowStartMessage());
             startBtn.disabled = false;
             startBtn.textContent = t('play');
             showPanel('start');
@@ -2194,10 +2189,7 @@
         }
 
         setTimeout(() => {
-            if (!serverReady) {
-                wakeBannerEl.style.display = 'block';
-                startWakeMessageRotation();
-            }
+            if (!serverReady) showWakeBanner('wake');
         }, 2000);
 
         wakeServer();
@@ -2346,6 +2338,7 @@
         // ── GAME FLOW ──
         // Play buttons open the theme picker; picking a theme starts the round.
         function startGame() {
+            slowStartShown = false;
             if (gameBoxEl) {
                 const rect = gameBoxEl.getBoundingClientRect();
                 if (rect.top < 0 || rect.bottom > window.innerHeight) gameBoxEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2403,15 +2396,13 @@
             setDialogue(t('loading1'));
 
             if (!serverReady) {
-                wakeBannerEl.style.display = 'block';
-                startWakeMessageRotation();
+                showWakeBanner('wake');
                 const ready = await waitForServer(WAKE_WAIT_MS);
                 if (!ready) {
                     showSlowStart();
                     return;
                 }
-                stopWakeMessageRotation();
-                wakeBannerEl.style.display = 'none';
+                hideWakeBanner();
             }
 
             try {
@@ -2812,10 +2803,10 @@
             document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
             optionButtons.forEach(btn => { btn.dataset.label = t('a' + btn.dataset.key); });
             thinkingMessages.splice(0, thinkingMessages.length, ...t('think'));
-            wakeMessages.splice(0, wakeMessages.length, t('wake'));
-            wakeBannerEl.textContent = t('wake');
-            if (introState === 'intro') document.getElementById('gameText').innerHTML = t('intro');
-            if (introState === 'theme') document.getElementById('gameText').innerHTML = t('themeTitle');
+            wakeBannerEl.textContent = t(wakeBannerKey);
+            if (slowStartShown) document.getElementById('gameText').innerHTML = slowStartMessage();
+            else if (introState === 'intro') document.getElementById('gameText').innerHTML = t('intro');
+            else if (introState === 'theme') document.getElementById('gameText').innerHTML = t('themeTitle');
             const proofEl = document.getElementById('socialProofText');
             if (proofEl && window._played) proofEl.textContent = t('played', { n: Number(window._played).toLocaleString() });
             renderHistory();
