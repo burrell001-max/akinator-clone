@@ -202,23 +202,45 @@ a[style*="gold-dim"] { color: var(--blue) !important; }
    tools/qa/check-cls.mjs fails if either stylesheet loses its min-height, if a
    page injects a slot, or if a probe slot measures zero at 360px or 1280px. */
 .ad-slot {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 280px;
-  margin: 24px auto;
-  border: 1px dashed #c3d4e2;
-  border-radius: 14px;
-  background: rgba(244, 248, 255, .55);
+  margin: 22px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
 }
 .ad-slot-label {
   display: block;
-  padding: 8px 0;
+  margin: 0 0 6px;
+  padding: 0;
   text-align: center;
-  font-size: .66rem;
-  letter-spacing: 2px;
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .14em;
   text-transform: uppercase;
-  color: #5b7181;
+  color: #4b6678;
+}
+.ad-slot .ad-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 300px;
+  max-width: 100%;
+  min-height: 250px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 @media (max-width: 600px) {
-  .ad-slot { min-height: 250px; margin: 18px auto; }
+  .ad-slot { min-height: 280px; margin: 22px auto; }
 }

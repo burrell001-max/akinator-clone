@@ -322,11 +322,18 @@ footer a:hover { color: var(--text); }
    markup with this class so its box is laid out before the ad script paints.
    tools/qa/check-cls.mjs holds both stylesheets to the same reservation. */
 .ad-slot {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 280px;
-  margin: 24px auto;
+  margin: 22px auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
 }
 @media (max-width: 600px) {
-  .ad-slot { min-height: 250px; margin: 18px auto; }
+  .ad-slot { min-height: 280px; margin: 22px auto; }
 }

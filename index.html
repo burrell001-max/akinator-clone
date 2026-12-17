@@ -1279,25 +1279,47 @@ html[lang="en"] .mg-not-en { display: none; }
    AdSense approval; the reservation is what keeps CLS at zero when one is.
    site-theme.css declares the same reservation for every inner page. */
 .ad-slot {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     min-height: 280px;
-    margin: 24px auto;
-    border: 1px dashed rgba(23,56,76,.22);
-    border-radius: 14px;
-    background: rgba(255,255,255,.35);
+    margin: 22px auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
 }
 .ad-slot-label {
     display: block;
-    padding: 8px 0;
+    margin: 0 0 6px;
+    padding: 0;
     text-align: center;
-    font-size: .66rem;
-    letter-spacing: 2px;
+    font-size: .68rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .14em;
     text-transform: uppercase;
     color: #4b6678;
 }
+.ad-slot .ad-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 300px;
+    max-width: 100%;
+    min-height: 250px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
 @media (max-width: 600px) {
-    .ad-slot { min-height: 250px; margin: 18px auto; }
+    .ad-slot { min-height: 280px; margin: 22px auto; }
 }
 </style>
 <script type="application/ld+json">
@@ -1858,7 +1880,19 @@ html[lang="en"] .mg-not-en { display: none; }
         </div>
 
         <aside class="ad-slot" aria-label="Advertisement">
-            <span class="ad-slot-label">Advertisement</span>
+            <div class="ad-slot-label">ADVERTISEMENT</div>
+            <div class="ad-box">
+<script>
+  atOptions = {
+    'key' : '80f8ecfe65bdaec284fcc1ec17ad9195',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bicea.org/22/80f8ecfe65bdaec284fcc1ec17ad9195"></script>
+            </div>
         </aside>
 
         <div class="pre-footer-cta">
