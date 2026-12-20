@@ -88,6 +88,36 @@ footer a:hover{color:var(--white)}
 </style>
 <link rel="stylesheet" href="/site-theme.css">
 <script data-goatcounter="https://mindgenie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://mindgenieai.xyz/#organization",
+      "name": "MindGenieAI",
+      "url": "https://mindgenieai.xyz/",
+      "description": "Independent browser games site: the MindGenieAI character guessing game and the Games Hub with brain, word, number and puzzle games.",
+      "founder": { "@id": "https://mindgenieai.xyz/about.html#kent-williams" },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "email": "hello@mindgenieai.xyz",
+        "url": "https://mindgenieai.xyz/contact.html"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://mindgenieai.xyz/about.html#kent-williams",
+      "name": "Kent Williams",
+      "alternateName": "Kent B Williams",
+      "jobTitle": "Independent creator and developer",
+      "url": "https://mindgenieai.xyz/about.html",
+      "worksFor": { "@id": "https://mindgenieai.xyz/#organization" }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <div class="page-wrap">
@@ -107,8 +137,12 @@ footer a:hover{color:var(--white)}
 <p>The Genie carries a roster of 50 characters drawn from films, television, anime, video games and history. Every character in that roster has recorded values for a fixed set of traits: whether they are fictional, whether they have powers, whether they wear a mask, lead a group, use a weapon, and so on. A round is the process of narrowing that roster down using your answers until one character is far enough ahead of the rest. If the character you picked is not in the roster, the Genie cannot know that: it guesses the closest match instead.</p>
 <p>The site also publishes written guides. Each category page lists the characters in that category and how difficult each one tends to be, and each character guide explains the traits that identify that character and the questions players most often answer inconsistently.</p>
 
-<h2>Who runs it</h2>
-<p>MindGenie AI is written and maintained by <strong>Kent B Williams</strong>, an independent developer who works on it in their own time. There is no company behind it and no editorial team. That means the site is small and the person answering your email is also the person who fixes the bug. If a guess is wrong, a page is broken, or a character is missing, <a href="https://mindgenieai.xyz/contact.html">the contact page</a> reaches them directly at <a href="mailto:hello@mindgenieai.xyz">hello@mindgenieai.xyz</a>.</p>
+<h2 id="who-runs-mindgenieai">Who Runs MindGenieAI</h2>
+<p>MindGenieAI is built and run by <strong>Kent Williams</strong> (also credited as Kent B Williams), an independent creator and developer. There is no company behind it and no editorial team. Kent designs the games, writes the questions, keeps the code running and reads every message sent to the site.</p>
+<p><strong>What MindGenieAI is:</strong> a free browser site with two parts. The first is the Genie, a character guessing game. The second is the <a href="https://mindgenieai.xyz/games/">Games Hub</a>, with thirty brain, word, number, memory, sort, math and puzzle games. Both run in the browser with no account, no download and no payment.</p>
+<p><strong>How the Q&amp;A game works:</strong> you think of a famous character and answer up to fourteen yes-or-no style questions. The engine compares your answers with a roster of fifty characters, each described by twenty-eight traits. It asks the trait that splits the remaining candidates most evenly. Five answers exist, from a confident yes to "not sure", so a half-remembered detail carries less weight. At the end, the Genie names the character it believes you picked.</p>
+<p><strong>How the Games Hub games work:</strong> each game is a single hand-built page that runs on your device. Daily puzzles reset each day, and your best results and streaks stay in your browser's local storage.</p>
+<p><strong>Feedback and contact:</strong> wrong guesses, missing characters, broken pages and ideas for new games all go to <a href="mailto:hello@mindgenieai.xyz">hello@mindgenieai.xyz</a>. The <a href="https://mindgenieai.xyz/contact.html">contact page</a> explains what to include in a report and how quickly to expect a reply. Every message is read by Kent.</p>
 
 <h2>How the guesses are produced</h2>
 <p>Nothing about a guess is a coincidence, and nothing is looked up about you. The engine scores every character in the roster against the answers you have given so far. Characters that fit your answers closely get more weight, characters that contradict them get less. To choose the next question, it tests each unasked trait and measures how unevenly that trait is spread across the characters still in contention. The trait that would split the field most sharply is the one you are asked about next.</p>

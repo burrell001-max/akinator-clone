@@ -61,6 +61,8 @@
   }
 
   function render() {
+    /* The data files load on demand, so this can run before they arrive. */
+    if (!SLUGS.length || !PARTS.length) return;
     var code = readLang();
     var shelf = document.getElementById("mg-games-shelf");
     if (!shelf) return;

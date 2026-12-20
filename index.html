@@ -69,8 +69,8 @@
     <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    <!-- Games shelf: homepage-only carousel, styled by its own file so this page's theme is untouched -->
-    <link rel="stylesheet" href="/games/games-shelf.css">
+    <!-- Category ribbon keeps its shared stylesheet; the homepage-only shelf CSS is
+         inlined below to remove one render-blocking request. -->
     <link rel="stylesheet" href="/games/ribbon.css">
 
     <!-- Open Graph / Twitter Card -->
@@ -158,6 +158,212 @@
     </script>
 
     <style>
+.fb-games-section {
+  --fb-max: 1120px;
+  --fb-edge: clamp(16px, 3vw, 32px);
+  --fb-card: 185px;
+  --fb-gap: 1rem;
+  --fb-arrow: 38px;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: 100vw;
+  margin: 2.5rem calc(50% - 50vw) 3rem;
+  padding-inline: max(var(--fb-edge), calc((100vw - var(--fb-max)) / 2));
+  padding-block: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  text-align: left;
+}
+.fb-games-section.is-constrained {
+  padding-inline: max(var(--fb-edge), calc((100vw - var(--fb-max)) / 2));
+}
+.fb-shelf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.fb-shelf-title {
+  margin: 0;
+  font-family: 'Fredoka', 'Inter', system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #2b134c;
+  text-shadow: none;
+}
+.fb-shelf-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+  color: #4a4360;
+}
+.fb-all-games-link {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #5b21b6;
+  text-decoration: none;
+}
+.fb-all-games-link:hover { color: #3b0764; text-decoration: underline; }
+.fb-category-bar {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  scrollbar-width: none;
+}
+.fb-category-bar::-webkit-scrollbar { display: none; }
+.fb-cat-btn {
+  flex: 0 0 auto;
+  border: 1px solid #ddd6fe;
+  background: #f5f3ff;
+  color: #3b0764;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.fb-cat-btn:hover,
+.fb-cat-btn.is-active {
+  background: linear-gradient(90deg, #5b21b6, #be185d);
+  color: #fff;
+  border-color: transparent;
+}
+.fb-carousel-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #ece8f5;
+  border-radius: 18px;
+  padding: 1.05rem calc(var(--fb-arrow) + 14px);
+  box-shadow: 0 8px 24px rgba(28, 16, 56, 0.06);
+}
+.fb-carousel-track {
+  display: flex;
+  gap: var(--fb-gap);
+  overflow-x: auto;
+  scroll-behavior: auto;
+  scroll-snap-type: x mandatory;
+  overflow-anchor: none;
+  width: 100%;
+  padding: 0.25rem 0;
+  scrollbar-width: none;
+}
+.fb-carousel-track::-webkit-scrollbar { display: none; }
+.fb-carousel-track.is-scrolling { scroll-snap-type: none; }
+.fb-game-card {
+  flex: 0 0 var(--fb-card);
+  scroll-snap-align: start;
+  background: #faf9fc;
+  border: 1px solid #ebe6f5;
+  border-radius: 14px;
+  overflow: hidden;
+  text-decoration: none;
+  color: #1e1b2e;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.fb-game-card.is-hidden { display: none; }
+.fb-game-card:hover,
+.fb-game-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(43, 19, 76, 0.12);
+}
+.fb-card-art {
+  height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  gap: 0.25rem;
+}
+.fb-card-art span { font-size: 2rem; line-height: 1; }
+.fb-card-art small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.92;
+}
+.art-brain { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+.art-daily { background: linear-gradient(135deg, #0d9488, #0284c7); }
+.art-word { background: linear-gradient(135deg, #d97706, #dc2626); }
+.art-memory { background: linear-gradient(135deg, #db2777, #9333ea); }
+.art-number { background: linear-gradient(135deg, #2563eb, #4f46e5); }
+.art-cross { background: linear-gradient(135deg, #059669, #10b981); }
+.art-sudoku { background: linear-gradient(135deg, #7c2d12, #ea580c); }
+.art-sort { background: linear-gradient(135deg, #c026d3, #e11d48); }
+.art-math { background: linear-gradient(135deg, #1d4ed8, #0891b2); }
+.art-puzzle { background: linear-gradient(135deg, #4338ca, #be185d); }
+.fb-card-title {
+  padding: 0.75rem 0.65rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.fb-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--fb-arrow);
+  height: var(--fb-arrow);
+  border-radius: 50%;
+  border: 1px solid #e2dcf0;
+  background: #fff;
+  color: #2b134c;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+.fb-nav-btn:hover:not(:disabled) { background: #f5f3ff; }
+.fb-nav-btn:disabled { opacity: 0.35; cursor: default; }
+.fb-prev { left: 10px; }
+.fb-next { right: 10px; }
+.fb-cat-btn:focus-visible,
+.fb-nav-btn:focus-visible,
+.fb-game-card:focus-visible,
+.fb-all-games-link:focus-visible {
+  outline: 2px solid #5b21b6;
+  outline-offset: 2px;
+}
+@media (min-width: 1100px) {
+  .fb-games-section { --fb-card: 170px; --fb-gap: 1.15rem; }
+}
+@media (min-width: 1000px) {
+  .fb-category-bar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-bottom: 0;
+  }
+}
+@media (min-width: 1280px) {
+  .fb-games-section {
+    --fb-card: 160px;
+    --fb-gap: 1.2rem;
+    --fb-arrow: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .fb-games-section { --fb-card: 152px; --fb-gap: .85rem; --fb-arrow: 34px; --fb-edge: 16px; margin-block: 1.6rem 1.9rem; }
+  .fb-carousel-shell { padding: 0.85rem calc(var(--fb-arrow) + 10px); }
+  .fb-shelf-title { font-size: 1.3rem; }
+  .fb-nav-btn { font-size: 1.15rem; }
+  .fb-prev { left: 6px; }
+  .fb-next { right: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-game-card,
+  .fb-cat-btn { transition: none; }
+}
+
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
@@ -1881,19 +2087,39 @@ html[lang="en"] .mg-not-en { display: none; }
 
         <aside class="ad-slot" aria-label="Advertisement">
             <div class="ad-slot-label">ADVERTISEMENT</div>
-            <div class="ad-box">
-<script>
-  atOptions = {
-    'key' : '80f8ecfe65bdaec284fcc1ec17ad9195',
-    'format' : 'iframe',
-    'height' : 250,
-    'width' : 300,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://bicea.org/22/80f8ecfe65bdaec284fcc1ec17ad9195"></script>
-            </div>
+            <div class="ad-box" data-ad-key="80f8ecfe65bdaec284fcc1ec17ad9195" data-ad-src="https://bicea.org/22/80f8ecfe65bdaec284fcc1ec17ad9195"></div>
         </aside>
+        <!-- Ad unit loads only when it nears the viewport, inside its own iframe,
+             so the third-party script cannot block parsing or first paint. -->
+        <script>
+        (function () {
+            var box = document.querySelector('.ad-box[data-ad-src]');
+            if (!box) return;
+            function loadAd() {
+                if (box.dataset.adLoaded) return;
+                box.dataset.adLoaded = '1';
+                var key = box.getAttribute('data-ad-key');
+                var src = box.getAttribute('data-ad-src');
+                var frame = document.createElement('iframe');
+                frame.width = 300; frame.height = 250;
+                frame.title = 'Advertisement';
+                frame.setAttribute('scrolling', 'no');
+                frame.style.border = '0';
+                frame.srcdoc = '<!DOCTYPE html><html><body style="margin:0"><script>atOptions=' + JSON.stringify({ key: key, format: 'iframe', height: 250, width: 300, params: {} }) + ';<\/script><script data-cfasync="false" src=' + JSON.stringify(src) + '><\/script></body></html>';
+                box.appendChild(frame);
+            }
+            if ('IntersectionObserver' in window) {
+                var io = new IntersectionObserver(function (entries) {
+                    for (var i = 0; i < entries.length; i++) {
+                        if (entries[i].isIntersecting) { io.disconnect(); loadAd(); break; }
+                    }
+                }, { rootMargin: '300px' });
+                io.observe(box);
+            } else {
+                window.addEventListener('load', loadAd);
+            }
+        })();
+        </script>
 
         <div class="pre-footer-cta">
             <h3 data-i18n="cta_h">✨ Think you can stump the Genie?</h3>
@@ -2009,19 +2235,62 @@ html[lang="en"] .mg-not-en { display: none; }
         <button class="btn-play" id="bottomStartBtn" data-i18n="playNow">Play now</button>
     </div>
 
-    <script src="/track.js"></script>
-<script src="/langs.js"></script>
-<script src="/i18n.js?v=3"></script>
-<script src="/faq-i18n.js"></script>
-<script src="/en-note.js?v=2"></script>
-<script src="/home-i18n.js?v=3"></script>
-    <script src="/games/i18n-slugs.js"></script>
-    <script src="/games/i18n-data-a.js"></script>
-    <script src="/games/i18n-data-b.js"></script>
-    <script src="/games/i18n-data-c.js"></script>
-    <script src="/games/i18n-shelf.js?v=2" defer></script>
+    <!-- Deferred so none of these blocks parsing, first paint or LCP.
+         The inline game script below waits for DOMContentLoaded, which runs
+         after deferred scripts finish, in document order. -->
+    <script src="/track.js" defer></script>
+<script src="/langs.js" defer></script>
+<script src="/i18n.js?v=3" defer></script>
+<script src="/faq-i18n.js" defer></script>
+<script src="/en-note.js?v=2" defer></script>
+<script src="/home-i18n.js?v=3" defer></script>
     <script src="/games/games-shelf.js" defer></script>
     <script>
+    /* The arcade shelf data (about 115 KB) is only needed in non-English views.
+       English shelf labels are already in the markup, so English pages skip it
+       and any later language switch loads it on demand. */
+    (function () {
+        var LOADED = false;
+        var WAITING = false;
+        function wanted() {
+            var lang = document.documentElement.lang || '';
+            if (!lang || lang === 'en') {
+                try { lang = localStorage.getItem('mindgenie_lang') || lang; } catch (e) {}
+            }
+            return !!lang && lang !== 'en';
+        }
+        function loadNext(list, done) {
+            if (!list.length) { if (done) done(); return; }
+            var s = document.createElement('script');
+            s.src = list.shift();
+            s.async = false;
+            s.onload = function () { loadNext(list, done); };
+            s.onerror = function () { loadNext(list, done); };
+            document.head.appendChild(s);
+        }
+        function ensure() {
+            if (LOADED || !wanted()) return;
+            /* Wait for the deferred dictionaries (langs.js, i18n.js) to run first. */
+            if (document.readyState === 'loading') {
+                if (!WAITING) {
+                    WAITING = true;
+                    document.addEventListener('DOMContentLoaded', function () { WAITING = false; ensure(); });
+                }
+                return;
+            }
+            LOADED = true;
+            loadNext(['/games/i18n-slugs.js', '/games/i18n-data-a.js', '/games/i18n-data-b.js', '/games/i18n-data-c.js', '/games/i18n-shelf.js?v=2'], function () {
+                if (window.MGI18nShelf) window.MGI18nShelf.render();
+            });
+        }
+        if (window.MutationObserver) {
+            new MutationObserver(ensure).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+        }
+        ensure();
+    })();
+    </script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
         // ── STARFIELD ──
         const starsEl = document.getElementById('stars');
         const STAR_COUNT = window.matchMedia('(max-width: 640px)').matches ? 45 : 90;
@@ -2863,6 +3132,7 @@ html[lang="en"] .mg-not-en { display: none; }
             const btn = document.querySelector(`.btn-option[data-key="${e.key}"]`);
             if (btn && !btn.disabled && optionsGrid.style.display !== 'none') btn.click();
         });
+      });
     </script>
 </body>
 </html>
