@@ -2085,41 +2085,6 @@ html[lang="en"] .mg-not-en { display: none; }
             </div>
         </div>
 
-        <aside class="ad-slot" aria-label="Advertisement">
-            <div class="ad-slot-label">ADVERTISEMENT</div>
-            <div class="ad-box" data-ad-key="80f8ecfe65bdaec284fcc1ec17ad9195" data-ad-src="https://bicea.org/22/80f8ecfe65bdaec284fcc1ec17ad9195"></div>
-        </aside>
-        <!-- Ad unit loads only when it nears the viewport, inside its own iframe,
-             so the third-party script cannot block parsing or first paint. -->
-        <script>
-        (function () {
-            var box = document.querySelector('.ad-box[data-ad-src]');
-            if (!box) return;
-            function loadAd() {
-                if (box.dataset.adLoaded) return;
-                box.dataset.adLoaded = '1';
-                var key = box.getAttribute('data-ad-key');
-                var src = box.getAttribute('data-ad-src');
-                var frame = document.createElement('iframe');
-                frame.width = 300; frame.height = 250;
-                frame.title = 'Advertisement';
-                frame.setAttribute('scrolling', 'no');
-                frame.style.border = '0';
-                frame.srcdoc = '<!DOCTYPE html><html><body style="margin:0"><script>atOptions=' + JSON.stringify({ key: key, format: 'iframe', height: 250, width: 300, params: {} }) + ';<\/script><script data-cfasync="false" src=' + JSON.stringify(src) + '><\/script></body></html>';
-                box.appendChild(frame);
-            }
-            if ('IntersectionObserver' in window) {
-                var io = new IntersectionObserver(function (entries) {
-                    for (var i = 0; i < entries.length; i++) {
-                        if (entries[i].isIntersecting) { io.disconnect(); loadAd(); break; }
-                    }
-                }, { rootMargin: '300px' });
-                io.observe(box);
-            } else {
-                window.addEventListener('load', loadAd);
-            }
-        })();
-        </script>
 
         <div class="pre-footer-cta">
             <h3 data-i18n="cta_h">✨ Think you can stump the Genie?</h3>
