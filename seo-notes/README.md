@@ -28,7 +28,7 @@ Tracking folder for mindgenieai.xyz only. It is separate from the keyguard-pro.x
 
 - Added a "Who Runs MindGenieAI" section: Kent Williams as the independent
   creator and developer, what MindGenieAI is, how the Q&A game works, how the
-  Games Hub games work, and the contact path (`hello@mindgenieai.xyz` and the
+  Games Hub games work, and the contact path (`info@mindgenieai.xyz` and the
   contact page).
 - Added Organization + Person JSON-LD in `<head>`. No street address is included.
 
