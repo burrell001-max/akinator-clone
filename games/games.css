@@ -328,12 +328,13 @@ footer a:hover { color: var(--text); }
   justify-content: center;
   width: 100%;
   min-height: 280px;
-  margin: 22px auto;
+  margin: 40px auto;
   padding: 0;
   border: 0;
   background: transparent;
   text-align: center;
 }
+html[data-banner="off"] .ad-slot { display: none; }
 @media (max-width: 600px) {
-  .ad-slot { min-height: 280px; margin: 22px auto; }
+  .ad-slot { min-height: 280px; margin: 36px auto; }
 }

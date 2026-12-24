@@ -1,25 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google consent defaults: advertising and analytics storage are denied in the EEA, UK and Switzerland
-     until the visitor answers Google's consent message. Everywhere else they are granted. -->
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('consent', 'default', {
-    'ad_storage': 'denied',
-    'ad_user_data': 'denied',
-    'ad_personalization': 'denied',
-    'analytics_storage': 'denied',
-    'region': ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']
-  });
-  gtag('consent', 'default', {
-    'ad_storage': 'granted',
-    'ad_user_data': 'granted',
-    'ad_personalization': 'granted',
-    'analytics_storage': 'granted'
-  });
-</script>
+<script src="/gfc-consent.js"></script>
 <meta name="google-adsense-account" content="ca-pub-5783852883880667">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5783852883880667" crossorigin="anonymous"></script>
 
@@ -1491,7 +1473,7 @@ html[lang="en"] .mg-not-en { display: none; }
     justify-content: center;
     width: 100%;
     min-height: 280px;
-    margin: 22px auto;
+    margin: 40px auto;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -1524,8 +1506,9 @@ html[lang="en"] .mg-not-en { display: none; }
     overflow-x: auto;
     overflow-y: hidden;
 }
+html[data-banner="off"] .ad-slot { display: none; }
 @media (max-width: 600px) {
-    .ad-slot { min-height: 280px; margin: 22px auto; }
+    .ad-slot { min-height: 280px; margin: 36px auto; }
 }
 </style>
 <script type="application/ld+json">
@@ -1724,6 +1707,11 @@ html[lang="en"] .mg-not-en { display: none; }
 
         <div id="wakeBanner" class="wake-banner" role="status" style="margin-top:16px;" data-i18n="wake">
             &#9203; Preparing the Genie... this only happens the first time today.
+        </div>
+
+        <div id="startLoading" class="loading-wrap" role="status" aria-live="polite" style="display:none; margin-top:16px;">
+            <div class="spinner" aria-hidden="true"></div>
+            <div class="loading-text" id="startLoadingMsg"></div>
         </div>
 
         <div id="progressWrap" class="progress-wrap" style="display:none; max-width:560px; margin-top:16px;">
@@ -2085,7 +2073,6 @@ html[lang="en"] .mg-not-en { display: none; }
             </div>
         </div>
 
-
         <div class="pre-footer-cta">
             <h3 data-i18n="cta_h">✨ Think you can stump the Genie?</h3>
             <p data-i18n="cta_p">Pick a new character and see if it can read your mind again.</p>
@@ -2187,6 +2174,7 @@ html[lang="en"] .mg-not-en { display: none; }
     <a href="https://mindgenieai.xyz/about.html" data-i18n="f_about">About</a>
     <a href="https://mindgenieai.xyz/contact.html" data-i18n="nav_contact">Contact</a>
     <a href="https://mindgenieai.xyz/privacy-policy.html" data-i18n="f_privacy">Privacy Policy</a>
+    <a href="#ad-choices" data-ad-choices>Ad choices</a>
     <a href="https://mindgenieai.xyz/cookie-policy.html">Cookie Policy</a>
     <a href="https://mindgenieai.xyz/terms.html" data-i18n="f_terms">Terms of Service</a>
     <a href="https://mindgenieai.xyz/legal.html">Legal</a>
@@ -2205,25 +2193,21 @@ html[lang="en"] .mg-not-en { display: none; }
          after deferred scripts finish, in document order. -->
     <script src="/track.js" defer></script>
 <script src="/langs.js" defer></script>
-<script src="/i18n.js?v=3" defer></script>
-<script src="/faq-i18n.js" defer></script>
+<script src="/i18n-en.js?v=1" defer></script>
 <script src="/en-note.js?v=2" defer></script>
-<script src="/home-i18n.js?v=3" defer></script>
     <script src="/games/games-shelf.js" defer></script>
     <script>
-    /* The arcade shelf data (about 115 KB) is only needed in non-English views.
-       English shelf labels are already in the markup, so English pages skip it
-       and any later language switch loads it on demand. */
+    /* English visitors get only the English strings (i18n-en.js, about 13 KB).
+       The full dictionaries (i18n.js, faq-i18n.js, home-i18n.js, about 325 KB)
+       load only when the visitor uses another language, or switches language
+       from the menu. The arcade shelf data (about 115 KB) works the same way:
+       English shelf labels are already in the markup. */
     (function () {
-        var LOADED = false;
+        var DICT_FILES = ['/i18n.js?v=3', '/faq-i18n.js', '/home-i18n.js?v=3'];
+        var SHELF_FILES = ['/games/i18n-slugs.js', '/games/i18n-data-a.js', '/games/i18n-data-b.js', '/games/i18n-data-c.js', '/games/i18n-shelf.js?v=2'];
+        var dictsPromise = null;
+        var shelfLoaded = false;
         var WAITING = false;
-        function wanted() {
-            var lang = document.documentElement.lang || '';
-            if (!lang || lang === 'en') {
-                try { lang = localStorage.getItem('mindgenie_lang') || lang; } catch (e) {}
-            }
-            return !!lang && lang !== 'en';
-        }
         function loadNext(list, done) {
             if (!list.length) { if (done) done(); return; }
             var s = document.createElement('script');
@@ -2233,25 +2217,41 @@ html[lang="en"] .mg-not-en { display: none; }
             s.onerror = function () { loadNext(list, done); };
             document.head.appendChild(s);
         }
-        function ensure() {
-            if (LOADED || !wanted()) return;
-            /* Wait for the deferred dictionaries (langs.js, i18n.js) to run first. */
+        function loadDicts() {
+            if (!dictsPromise) {
+                dictsPromise = new Promise(function (resolve) {
+                    loadNext(DICT_FILES.slice(), resolve);
+                });
+            }
+            return dictsPromise;
+        }
+        window.__mgLoadDicts = loadDicts;
+        function wantedShelf() {
+            var lang = document.documentElement.lang || '';
+            if (!lang || lang === 'en') {
+                try { lang = localStorage.getItem('mindgenie_lang') || lang; } catch (e) {}
+            }
+            return !!lang && lang !== 'en';
+        }
+        function ensureShelf() {
+            if (shelfLoaded || !wantedShelf()) return;
+            /* Wait for langs.js and the game script to set the page language. */
             if (document.readyState === 'loading') {
                 if (!WAITING) {
                     WAITING = true;
-                    document.addEventListener('DOMContentLoaded', function () { WAITING = false; ensure(); });
+                    document.addEventListener('DOMContentLoaded', function () { WAITING = false; ensureShelf(); });
                 }
                 return;
             }
-            LOADED = true;
-            loadNext(['/games/i18n-slugs.js', '/games/i18n-data-a.js', '/games/i18n-data-b.js', '/games/i18n-data-c.js', '/games/i18n-shelf.js?v=2'], function () {
+            shelfLoaded = true;
+            loadNext(SHELF_FILES.slice(), function () {
                 if (window.MGI18nShelf) window.MGI18nShelf.render();
             });
         }
         if (window.MutationObserver) {
-            new MutationObserver(ensure).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+            new MutationObserver(ensureShelf).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
         }
-        ensure();
+        ensureShelf();
     })();
     </script>
     <script>
@@ -2319,6 +2319,8 @@ html[lang="en"] .mg-not-en { display: none; }
         const answeredChip    = document.getElementById('answeredChip');
         const loadingMsgEl    = document.getElementById('loadingMsg');
         const loadingProgressText = document.getElementById('loadingProgressText');
+        const startLoadingEl  = document.getElementById('startLoading');
+        const startLoadingMsg = document.getElementById('startLoadingMsg');
         const ratePanel       = document.getElementById('ratePanel');
         const ratePromptEl    = document.getElementById('ratePrompt');
         const rateThanks      = document.getElementById('rateThanks');
@@ -2389,6 +2391,7 @@ html[lang="en"] .mg-not-en { display: none; }
             ratePanel.style.display     = panel === 'rate'    ? 'block' : 'none';
             introExtras.style.display   = panel === 'start'   ? 'block' : 'none';
             answerLoading.style.display = 'none';
+            if (startLoadingEl) startLoadingEl.style.display = 'none';
             const hintEl = document.getElementById('keyboardHint');
             if (hintEl) hintEl.style.display = panel === 'options' ? 'block' : 'none';
             stickyPlayBar.classList.toggle('visible', panel !== 'start');
@@ -2413,6 +2416,14 @@ html[lang="en"] .mg-not-en { display: none; }
         function hideWakeBanner() {
             wakeBannerKey = 'wake';
             wakeBannerEl.style.display = 'none';
+        }
+
+        /* Visible loading state while the game server wakes up or the first
+           question is on its way. */
+        function showStartLoading(key) {
+            if (!startLoadingEl) return;
+            startLoadingMsg.textContent = t(key);
+            startLoadingEl.style.display = 'flex';
         }
 
         function wakeServer() {
@@ -2471,19 +2482,16 @@ html[lang="en"] .mg-not-en { display: none; }
            invented figure for every visitor, so the footer shows nothing — or
            the last real total this browser saw, which is still the real one if
            the request merely failed. */
-        async function loadVisitorCount() {
+        function loadVisitorCount() {
             const wrapEl  = document.getElementById('viewCounter');
             const viewEl  = document.getElementById('viewCount');
             const proofEl = document.getElementById('socialProofText');
+            /* Do not call GoatCounter's counter JSON from this page: the request
+               is cross-origin and the browser blocks the response when visitor
+               counts are not enabled for this domain (CORS error). Show only
+               the last real total this browser saved, if one exists. */
             let total = 0;
-            try {
-                const res = await fetch('https://mindgenie.goatcounter.com/counter//.json');
-                if (!res.ok) throw new Error('counter ' + res.status);
-                total = Number((await res.json()).count) || 0;
-                if (total > 0) localStorage.setItem('mindgenie_views_total', String(total));
-            } catch(e) {
-                total = Number(localStorage.getItem('mindgenie_views_total') || '0') || 0;
-            }
+            try { total = Number(localStorage.getItem('mindgenie_views_total') || '0') || 0; } catch(e) { total = 0; }
             if (total <= 0) return;
             viewEl.innerText = total.toLocaleString();
             wrapEl.hidden = false;
@@ -2660,6 +2668,7 @@ html[lang="en"] .mg-not-en { display: none; }
             // Show immediate feedback so the player never wonders if the click landed,
             // even before we know whether the server needs to wake up first.
             setDialogue(t('loading1'));
+            showStartLoading(serverReady ? 'starting' : 'wake');
 
             if (!serverReady) {
                 showWakeBanner('wake');
@@ -2669,6 +2678,7 @@ html[lang="en"] .mg-not-en { display: none; }
                     return;
                 }
                 hideWakeBanner();
+                showStartLoading('starting');
             }
 
             try {
@@ -2983,19 +2993,14 @@ html[lang="en"] .mg-not-en { display: none; }
         const langBtn  = document.getElementById('langBtn');
         const langMenu = document.getElementById('langMenu');
         const langCur  = document.getElementById('langCur');
-        function langReady(code) { return code === 'en' || !!(window.I18N && window.I18N[code]); }
+        function langReady(code) { return code === 'en' || (window.LANGS || []).some(l => l.code === code); }
         function buildLangMenu() {
             langMenu.innerHTML = '';
             (window.LANGS || []).forEach(l => {
                 const li = document.createElement('li');
                 const b = document.createElement('button');
                 b.type = 'button'; b.textContent = l.name; b.lang = l.code;
-                if (!langReady(l.code)) {
-                    b.disabled = true;
-                    const sm = document.createElement('small'); sm.textContent = t('soon'); b.appendChild(sm);
-                } else {
-                    b.addEventListener('click', () => { setLang(l.code); closeLangMenu(); });
-                }
+                b.addEventListener('click', () => { setLang(l.code); closeLangMenu(); });
                 if (l.code === LANG) b.setAttribute('aria-current', 'true');
                 li.appendChild(b); langMenu.appendChild(li);
             });
@@ -3025,13 +3030,6 @@ html[lang="en"] .mg-not-en { display: none; }
                 else url.searchParams.set('lang', code);
                 window.history.replaceState(null, '', url.toString());
             } catch (e) {}
-        }
-        function setLang(code) {
-            LANG = code;
-            try { localStorage.setItem('mindgenie_lang', code); } catch (e) {}
-            syncLangUrl(code);
-            trackEvent('language_selected', { lang: code });
-            applyLang();
         }
         function applyLang() {
             const meta = (window.LANGS || []).find(l => l.code === LANG) || { name: 'English' };
@@ -3078,18 +3076,44 @@ html[lang="en"] .mg-not-en { display: none; }
             renderHistory();
             buildLangMenu();
         }
+        function activateLang(code) {
+            LANG = code;
+            try { localStorage.setItem('mindgenie_lang', code); } catch (e) {}
+            syncLangUrl(code);
+            trackEvent('language_selected', { lang: code });
+            applyLang();
+        }
+        function setLang(code) {
+            /* The full dictionaries are not loaded on an English page. Wait for
+               them before applying another language. */
+            if (code !== 'en' && window.__mgLoadDicts) {
+                window.__mgLoadDicts().then(() => activateLang(code));
+                return;
+            }
+            activateLang(code);
+        }
         function detectLang() {
             try { const saved = localStorage.getItem('mindgenie_lang'); if (saved && langReady(saved)) return saved; } catch (e) {}
             const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])
                 .map(x => String(x).slice(0, 2).toLowerCase());
             return prefs.find(langReady) || 'en';
         }
-        LANG = langFromQuery() || detectLang();
-        if (langFromQuery()) { try { localStorage.setItem('mindgenie_lang', LANG); } catch (e) {} }
-        applyLang();
-        /* The text now has its final length in this language, so the block can be
-           shown without any further reflow. */
-        document.documentElement.classList.remove('mg-i18n-pending');
+        const queryLang = langFromQuery();
+        LANG = queryLang || detectLang();
+        /* A non-English visitor waits for the dictionaries, then applies the
+           language. English visitors already have the full English text. */
+        function finishLangSetup() {
+            if (queryLang) { try { localStorage.setItem('mindgenie_lang', LANG); } catch (e) {} }
+            applyLang();
+            /* The text now has its final length in this language, so the block can be
+               shown without any further reflow. */
+            document.documentElement.classList.remove('mg-i18n-pending');
+        }
+        if (LANG !== 'en' && window.__mgLoadDicts) {
+            window.__mgLoadDicts().then(finishLangSetup);
+        } else {
+            finishLangSetup();
+        }
 
         // ── KEYBOARD SUPPORT ──
         document.addEventListener('keydown', (e) => {
@@ -3099,5 +3123,6 @@ html[lang="en"] .mg-not-en { display: none; }
         });
       });
     </script>
+<script src="/nav.js?v=1" defer></script>
 </body>
 </html>

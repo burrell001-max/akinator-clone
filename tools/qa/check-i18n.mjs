@@ -34,6 +34,19 @@ const load = async (...files) => {
   }
 };
 await load("langs.js", "i18n.js", "faq-i18n.js", "en-note.js", "home-i18n.js", "games/i18n-slugs.js");
+/* English visitors load only /i18n-en.js; the full dictionaries load for other
+   languages. The small file must carry exactly the English entries, or an
+   English page would show a key name or an old string after a copy edit. */
+{
+  const enSandbox = {};
+  new Function("window", await readFile(join(ROOT, "i18n-en.js"), "utf8"))(enSandbox);
+  const full = sandbox.I18N && sandbox.I18N.en || {};
+  const small = enSandbox.I18N && enSandbox.I18N.en || {};
+  const shape = (dict) => JSON.stringify(Object.keys(dict).sort().map((key) => [key, dict[key]]));
+  if (shape(full) !== shape(small)) {
+    fail("i18n-en.js: English strings differ from i18n.js + faq-i18n.js + home-i18n.js (regenerate it)");
+  }
+}
 await load(
   "games/i18n-data-a.js", "games/i18n-data-b.js", "games/i18n-data-c.js",
   "games/i18n-data-d.js", "games/i18n-data-e.js", "games/i18n-data-f.js",

@@ -1,25 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google consent defaults: advertising and analytics storage are denied in the EEA, UK and Switzerland
-     until the visitor answers Google's consent message. Everywhere else they are granted. -->
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('consent', 'default', {
-    'ad_storage': 'denied',
-    'ad_user_data': 'denied',
-    'ad_personalization': 'denied',
-    'analytics_storage': 'denied',
-    'region': ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']
-  });
-  gtag('consent', 'default', {
-    'ad_storage': 'granted',
-    'ad_user_data': 'granted',
-    'ad_personalization': 'granted',
-    'analytics_storage': 'granted'
-  });
-</script>
+<script src="/gfc-consent.js"></script>
 <meta name="google-adsense-account" content="ca-pub-5783852883880667">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5783852883880667" crossorigin="anonymous"></script>
 
@@ -107,19 +89,19 @@ footer a:hover{color:var(--white)}
 
 <h2>Cookies set by Google advertising</h2>
 <p>Advertisements on this site are served by Google AdSense. Google and its partners may set cookies for advertising purposes, including cookies that record which ads you have already seen and cookies used to make advertising more relevant to you. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this site and other sites.</p>
-<p>Google's own description of these cookies and how to manage them is at <a href="https://policies.google.com/technologies/ads" rel="noopener">policies.google.com/technologies/ads</a>. You can turn off personalised advertising at <a href="https://www.google.com/settings/ads" rel="noopener">Google Ads Settings</a>, and opt out of some third-party vendors' advertising cookies at <a href="https://www.aboutads.info" rel="noopener">aboutads.info</a>. Information about how Google uses data from sites that use its services is at <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
+<p>Google's own description of these cookies and how to manage them is at <a href="https://policies.google.com/technologies/ads" rel="noopener">policies.google.com/technologies/ads</a>. You can turn off personalised advertising at <a href="https://adssettings.google.com" rel="noopener">Google Ads Settings</a>, opt out of some third-party vendors' advertising cookies at <a href="https://www.aboutads.info" rel="noopener">aboutads.info</a>, or opt out of personalised advertising from many vendors at <a href="https://www.youronlinechoices.eu" rel="noopener">youronlinechoices.eu</a>. Information about how Google uses data from sites that use its services is at <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
 
 <h2>Analytics cookies</h2>
 <p>The home page loads Google Analytics 4 under measurement ID <code>G-XV64DRRJGD</code>. When analytics storage is granted it sets two first-party cookies on mindgenieai.xyz: <code>_ga</code>, which tells one browser apart from another with a random identifier and lasts up to two years, and <code>_ga_G-XV64DRRJGD</code>, which keeps a single visit together and also lasts up to two years. They are readable only by Google's tag. Removing them costs you nothing: the game does not read them, and no part of a round depends on them.</p>
-<p>The same page loads GoatCounter, which counts page requests without setting a cookie and without storing anything in your browser. It supplies the visitor number shown on the home page. Neither tool is ever sent the text you type into the game: Google Analytics receives event names and fixed values only — a round finished, a yes or no rating, a language or theme chosen — and GoatCounter receives the address of the page being loaded together with three fixed event names — a game opened, a round begun, a round resolved — which carry no values of any kind.</p>
+<p>The same page loads GoatCounter, which counts page requests without setting a cookie and without storing anything in your browser. It supplies the visitor total shown on the home page when the counter is available. Neither tool is ever sent the text you type into the game: Google Analytics receives event names and fixed values only — a round finished, a yes or no rating, a language or theme chosen — and GoatCounter receives the address of the page being loaded together with three fixed event names — a game opened, a round begun, a round resolved — which carry no values of any kind.</p>
 <p>That leaves Google's advertising and analytics services as the only third-party cookies on the site, described here and in the section above. Everything else the site remembers — your language, your recent rounds, a fallback view count and your best scores in the arcade — is local storage, which no cookie rule governs and which you can clear at any time through your browser's site-data settings.</p>
 
 <h2>Consent in the EEA, the UK and Switzerland</h2>
-<p>If you visit from the European Economic Area, the United Kingdom or Switzerland, Google's consent message appears before advertising or analytics cookies are used. Until you answer it, advertising storage, ad user data, ad personalisation and analytics storage are all set to denied, and Google is told so through consent mode. If you accept, the relevant cookies may be set. If you decline, the game still works.</p>
-<p>Your choice can be changed at any time by clearing the consent state: open your browser's site-data settings for mindgenieai.xyz, delete the stored data, and reload the page, and the message will appear again.</p>
+<p>If you visit from the European Economic Area, the United Kingdom or Switzerland, Google's certified consent message (Google Privacy & messaging, also called Funding Choices) appears before advertising or analytics cookies are used. Until you answer it, advertising storage, ad user data, ad personalisation and analytics storage are all set to denied, and Google is told so through consent mode. If you accept, the relevant cookies may be set. If you decline, the game still works.</p>
+<p>You can change or withdraw your choice at any time through the privacy settings control in that message. You can also open your browser's site-data settings for mindgenieai.xyz, delete the stored data, and reload the page, and the message will appear again.</p>
 
 <h2>Advertising choices in the United States</h2>
-<p>Visitors in US states with advertising privacy laws can use Google's privacy message to manage their advertising choices. The <a href="https://www.google.com/settings/ads" rel="noopener">Google Ads Settings</a> page is available to everyone and controls personalised advertising across sites that use Google's advertising services.</p>
+<p>Visitors in US states with advertising privacy laws can use Google's privacy message to manage their advertising choices. The <a href="https://adssettings.google.com" rel="noopener">Google Ads Settings</a> page is available to everyone and controls personalised advertising across sites that use Google's advertising services.</p>
 
 <h2>Controlling cookies in your browser</h2>
 <p>Every major browser lets you see, block and delete cookies. The exact wording differs, but the setting is usually under Privacy or Site data:</p>
@@ -148,6 +130,7 @@ footer a:hover{color:var(--white)}
     <a href="https://mindgenieai.xyz/about.html">About</a>
     <a href="https://mindgenieai.xyz/contact.html">Contact</a>
     <a href="https://mindgenieai.xyz/privacy-policy.html">Privacy Policy</a>
+    <a href="#ad-choices" data-ad-choices>Ad choices</a>
     <a href="https://mindgenieai.xyz/cookie-policy.html">Cookie Policy</a>
     <a href="https://mindgenieai.xyz/terms.html">Terms of Service</a>
     <a href="https://mindgenieai.xyz/legal.html">Legal</a>
@@ -155,5 +138,6 @@ footer a:hover{color:var(--white)}
   <div class="footer-copy">© 2026 MindGenie AI — All rights reserved · <a href="mailto:info@mindgenieai.xyz">info@mindgenieai.xyz</a> · Written by <a href="about.html">Kent B Williams</a></div>
   </footer>
 <script src="/en-note.js?v=2" data-en-note></script>
+<script src="/nav.js?v=1" defer></script>
 </body>
 </html>
