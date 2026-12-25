@@ -3,6 +3,8 @@
 # relative targets keep the request on whichever domain serves the site.
 # GitHub Pages ignores underscore-prefixed files, so this file is inert there.
 # The production 301s come from Cloudflare Redirect Rules - see README.md.
+/privacy          /privacy-policy.html         301
+/privacy.html     /privacy-policy.html         301
 /spongebob.html  /spongebob-squarepants.html  301
 /eleven.html     /eleven-stranger-things.html 301
 /elsa.html       /elsa-frozen.html            301
